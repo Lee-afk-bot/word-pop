@@ -80,6 +80,8 @@ body{
 .panel p{ font-size:14px; color:#b9c9dc; line-height:1.5; margin-bottom:22px; }
 .btn{ font-family:inherit; font-weight:bold; font-size:18px; letter-spacing:1px; background:#e0a93a; color:#241a08; border:0; border-radius:8px; padding:14px 34px; cursor:pointer; box-shadow:0 5px 0 #a87a22; }
 .btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #a87a22; }
+.btn-ghost{ background:#3f5570; color:#dfe8f2; box-shadow:0 5px 0 #2a3a4e; }
+.btn-ghost:active{ box-shadow:0 2px 0 #2a3a4e; }
 .btn-row{ display:flex; gap:12px; justify-content:center; }
 
 /* Study cards before a level */
@@ -181,6 +183,7 @@ body{
     <div id="study-progress" class="study-progress hidden"></div>
     <p id="ov-text">First spell each word, then match it to its Chinese meaning.</p>
     <div class="btn-row">
+      <button id="ov-back" class="btn btn-ghost hidden">BACK</button>
       <button id="ov-btn" class="btn">START</button>
     </div>
   </div>
@@ -204,7 +207,14 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
 (function () {
   "use strict";
   const COLS = 8, ROWS = 8, CELLS = 64;
-  const TARGET_COUNT = 8;
+  // Fewer words per level at first, ramping up gradually so the cognitive
+  // load stays manageable for young learners (capped at 6).
+  function targetCount(levelIndex) {
+    if (levelIndex <= 1) return 3;
+    if (levelIndex <= 4) return 4;
+    if (levelIndex <= 7) return 5;
+    return 6;
+  }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const boardEl = document.getElementById("board");
@@ -231,6 +241,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     ovMeaning: document.getElementById("ov-meaning"),
     ovSpeak: document.getElementById("ov-speak"),
     studyProgress: document.getElementById("study-progress"),
+    ovBack: document.getElementById("ov-back"),
   };
 
   // ---------- sound (WebAudio, no assets) ----------
@@ -290,7 +301,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   }
 
   // ---------- target selection (prefer enriched + mistake book) ----------
-  function chooseTargets(levelMeta) {
+  function chooseTargets(levelMeta, count) {
     const maxLen = levelMeta.level <= 5 ? 5 : levelMeta.level <= 8 ? 6 : 7;
     const inScope = new Set(
       WORDS.filter(o => levelMeta.allowed.includes(o.l)).map(o => o.w.toLowerCase())
@@ -306,7 +317,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     const rest = enrichedPool.filter(e => !wrong[e.w.toLowerCase()]);
     const ordered = wrongFirst.concat(rest);
     const picked = [], used = new Set(), guard = { v: 0 };
-    while (picked.length < TARGET_COUNT && guard.v++ < 6000) {
+    while (picked.length < count && guard.v++ < 6000) {
       const e = ordered[Math.floor(Math.random() * ordered.length)];
       if (!e) break;
       const key = e.w.toLowerCase();
@@ -542,8 +553,12 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     el.ovMeaning.textContent = t.info.meaning;
     el.studyProgress.textContent = (studyIndex + 1) + " / " + targets.length;
     el.ovBtn.textContent = studyIndex === targets.length - 1 ? "I'M READY — START" : "NEXT";
+    el.ovBack.classList.toggle("hidden", studyIndex === 0);
     speak(t.word);
   }
+  el.ovBack.addEventListener("click", () => {
+    if (inStudy && studyIndex > 0) { studyIndex--; showStudyCard(); }
+  });
   function beginStudy() {
     studyIndex = 0; inStudy = true;
     el.ovTitle.textContent = "STUDY TIME";
@@ -557,7 +572,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   function startLevel(i) {
     levelIndex = i; phase = "spell"; wrongCount = 0;
     selEn = null; selZh = null;
-    targets = chooseTargets(LEVELS[i]);
+    targets = chooseTargets(LEVELS[i], targetCount(i));
     picked = []; busy = false;
     boardEl.classList.remove("hidden");
     trayWrap.classList.remove("hidden");
@@ -591,6 +606,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     el.ovBtn.textContent = btn;
     el.studyCard.classList.add("hidden");
     el.studyProgress.classList.add("hidden");
+    el.ovBack.classList.add("hidden");
     el.overlay.classList.remove("hidden");
     el.ovBtn.onclick = () => {
       if (inStudy) {
