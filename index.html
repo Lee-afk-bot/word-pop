@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WORD POP — Spell & Pop</title>
+<title>WORD POP — Spell & Match</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body { height:100%; }
@@ -93,6 +93,45 @@ body{
 }
 .study-progress{ font-size:13px; color:#8fa3bb; letter-spacing:1px; margin-bottom:12px; }
 
+/* Generic hidden */
+.hidden{ display:none !important; }
+
+/* Enhanced study card */
+.study-card{ background:#0f1826; border:3px solid #2f4a66; border-radius:10px; padding:16px; margin-bottom:14px; }
+.study-card.hidden{ display:none; }
+.sc-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.sc-top .ov-word{ margin:0; padding:10px 18px; min-width:0; flex:1; }
+.sc-top .mini-btn{ padding:10px 14px; }
+.sc-phon{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px; }
+.pho{ font-size:13px; color:#8fd0e0; background:#13242f; border:1px solid #27505e; border-radius:6px; padding:4px 9px; }
+.sc-meta{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.sc-pos{ font-size:12px; font-weight:bold; color:#ffd86a; background:#2a2410; border:1px solid #6b5a22; border-radius:6px; padding:3px 10px; }
+.sc-meaning{
+  font-family:"PingFang SC","Microsoft YaHei",ui-sans-serif,sans-serif;
+  font-size:18px; font-weight:bold; color:#8fd86a; letter-spacing:1px;
+}
+
+/* Stage 2 matching board */
+.matchboard{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:10px; min-height:0; overflow:auto; }
+.mcol{ display:flex; flex-direction:column; gap:8px; }
+.mcard{
+  font-family:inherit; font-weight:bold; cursor:pointer; user-select:none;
+  border-radius:8px; border:2px solid rgba(0,0,0,.4);
+  padding:12px 8px; min-height:48px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  box-shadow:inset 0 4px 0 rgba(255,255,255,.22), inset 0 -4px 0 rgba(0,0,0,.25);
+  transition:transform .1s ease, opacity .2s ease;
+}
+.mcard.en{ font-size:clamp(13px,3.8vw,18px); background:#3f86d6; color:#fff; }
+.mcard.zh{
+  font-family:"PingFang SC","Microsoft YaHei",ui-sans-serif,sans-serif;
+  font-size:clamp(14px,4vw,19px); background:#4fae5e; color:#fff;
+}
+.mcard:active{ transform:scale(.95); }
+.mcard.sel{ outline:3px solid #ffd86a; transform:scale(.96); }
+.mcard.gone{ animation:pop .28s ease forwards; pointer-events:none; }
+.mcard.shake{ animation:shake .3s ease; }
+
 </style>
 </head>
 <body>
@@ -101,19 +140,20 @@ body{
     <div class="hud-cell"><span class="lbl">LEVEL</span><span id="hud-level" class="val">1</span></div>
     <div class="hud-cell grade"><span class="lbl">GRADE</span><span id="hud-grade" class="val">G1-2</span></div>
     <div class="hud-cell"><span class="lbl">SCORE</span><span id="hud-score" class="val">0</span></div>
-    <div class="hud-cell"><span class="lbl">FOUND</span><span id="hud-found" class="val">0/0</span></div>
+    <div class="hud-cell"><span class="lbl" id="hud-progress-lbl">SPELL</span><span id="hud-found" class="val">0/0</span></div>
   </header>
 
   <section class="targets">
-    <div class="targets-title">WORDS TO SPELL</div>
+    <div class="targets-title" id="targets-title">WORDS TO SPELL</div>
     <div id="target-list" class="target-list"></div>
   </section>
 
   <main class="board-wrap">
     <div id="board" class="board letters"></div>
+    <div id="matchboard" class="matchboard hidden"></div>
   </main>
 
-  <section class="tray">
+  <section class="tray" id="tray">
     <div id="tray-word" class="tray-word">&nbsp;</div>
     <div class="tray-btns">
       <button id="btn-clear" class="mini-btn">CLEAR</button>
@@ -124,12 +164,22 @@ body{
 <div id="overlay" class="overlay">
   <div class="panel">
     <h1 id="ov-title">WORD POP</h1>
-    <div id="study-row" class="study-row hidden">
-      <div id="ov-word" class="ov-word"></div>
-      <button id="ov-speak" class="mini-btn">SPEAK</button>
+    <div id="study-card" class="study-card hidden">
+      <div class="sc-top">
+        <div id="ov-word" class="ov-word"></div>
+        <button id="ov-speak" class="mini-btn">SPEAK</button>
+      </div>
+      <div class="sc-phon">
+        <span class="pho" id="ov-uk"></span>
+        <span class="pho" id="ov-us"></span>
+      </div>
+      <div class="sc-meta">
+        <span id="ov-pos" class="sc-pos"></span>
+        <span id="ov-meaning" class="sc-meaning"></span>
+      </div>
     </div>
     <div id="study-progress" class="study-progress hidden"></div>
-    <p id="ov-text">Letters are scattered. Tap letters in order to spell a target word, then pop it!</p>
+    <p id="ov-text">First spell each word, then match it to its Chinese meaning.</p>
     <div class="btn-row">
       <button id="ov-btn" class="btn">START</button>
     </div>
@@ -142,8 +192,15 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
 
 </script>
 <script>
-/* WORD POP — spell-to-pop engine. Target words are split into scattered letters;
-   the player taps letters in order to spell a target word, which then pops. */
+window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/","pos":"art.","meaning":"一（个、件…）"},{"w":"about","phonetic_uk":"/əˈbaʊt/","phonetic_us":"/əˈbaʊt/","pos":"prep.; adv.","meaning":"关于；大约"},{"w":"after","phonetic_uk":"/ˈɑːftə(r)/","phonetic_us":"/ˈæftər/","pos":"prep.; conj.","meaning":"在…之后"},{"w":"again","phonetic_uk":"/əˈɡen/","phonetic_us":"/əˈɡen/","pos":"adv.","meaning":"再；又"},{"w":"age","phonetic_uk":"/eɪdʒ/","phonetic_us":"/eɪdʒ/","pos":"n.","meaning":"年龄；年纪"},{"w":"air","phonetic_uk":"/eə(r)/","phonetic_us":"/er/","pos":"n.","meaning":"空气；空中"},{"w":"all","phonetic_uk":"/ɔːl/","phonetic_us":"/ɔːl/","pos":"adj.; pron.","meaning":"所有的；全部"},{"w":"also","phonetic_uk":"/ˈɔːlsəʊ/","phonetic_us":"/ˈɔːlsoʊ/","pos":"adv.","meaning":"也；而且"},{"w":"and","phonetic_uk":"/ænd; ənd/","phonetic_us":"/ænd; ənd/","pos":"conj.","meaning":"和；及；与"},{"w":"animal","phonetic_uk":"/ˈænɪml/","phonetic_us":"/ˈænɪml/","pos":"n.","meaning":"动物"},{"w":"apple","phonetic_uk":"/ˈæpl/","phonetic_us":"/ˈæpl/","pos":"n.","meaning":"苹果"},{"w":"art","phonetic_uk":"/ɑːt/","phonetic_us":"/ɑːrt/","pos":"n.","meaning":"艺术；美术"},{"w":"ask","phonetic_uk":"/ɑːsk/","phonetic_us":"/æsk/","pos":"v.","meaning":"问；询问；要求"},{"w":"aunt","phonetic_uk":"/ɑːnt/","phonetic_us":"/ænt/","pos":"n.","meaning":"姑母；姨母；舅母"},{"w":"baby","phonetic_uk":"/ˈbeɪbi/","phonetic_us":"/ˈbeɪbi/","pos":"n.","meaning":"婴儿；宝贝"},{"w":"back","phonetic_uk":"/bæk/","phonetic_us":"/bæk/","pos":"n.; adv.","meaning":"背部；向后；回"},{"w":"bad","phonetic_uk":"/bæd/","phonetic_us":"/bæd/","pos":"adj.","meaning":"坏的；糟糕的"},{"w":"bag","phonetic_uk":"/bæɡ/","phonetic_us":"/bæɡ/","pos":"n.","meaning":"包；袋子"},{"w":"ball","phonetic_uk":"/bɔːl/","phonetic_us":"/bɔːl/","pos":"n.","meaning":"球"},{"w":"basketball","phonetic_uk":"/ˈbɑːskɪtbɔːl/","phonetic_us":"/ˈbæskɪtbɔːl/","pos":"n.","meaning":"篮球（运动）"},{"w":"be","phonetic_uk":"/biː; bɪ/","phonetic_us":"/biː; bɪ/","pos":"v.","meaning":"是；存在"},{"w":"beach","phonetic_uk":"/biːtʃ/","phonetic_us":"/biːtʃ/","pos":"n.","meaning":"海滩；沙滩"},{"w":"bear","phonetic_uk":"/beə(r)/","phonetic_us":"/ber/","pos":"n.","meaning":"熊"},{"w":"beautiful","phonetic_uk":"/ˈbjuːtɪfl/","phonetic_us":"/ˈbjuːtɪfl/","pos":"adj.","meaning":"美丽的；漂亮的"},{"w":"bed","phonetic_uk":"/bed/","phonetic_us":"/bed/","pos":"n.","meaning":"床"},{"w":"bee","phonetic_uk":"/biː/","phonetic_us":"/biː/","pos":"n.","meaning":"蜜蜂"},{"w":"before","phonetic_uk":"/bɪˈfɔː(r)/","phonetic_us":"/bɪˈfɔːr/","pos":"prep.; conj.","meaning":"在…之前"},{"w":"begin","phonetic_uk":"/bɪˈɡɪn/","phonetic_us":"/bɪˈɡɪn/","pos":"v.","meaning":"开始；着手"},{"w":"behind","phonetic_uk":"/bɪˈhaɪnd/","phonetic_us":"/bɪˈhaɪnd/","pos":"prep.","meaning":"在…后面"},{"w":"beside","phonetic_uk":"/bɪˈsaɪd/","phonetic_us":"/bɪˈsaɪd/","pos":"prep.","meaning":"在…旁边"},{"w":"best","phonetic_uk":"/best/","phonetic_us":"/best/","pos":"adj.; adv.","meaning":"最好的（地）"},{"w":"big","phonetic_uk":"/bɪɡ/","phonetic_us":"/bɪɡ/","pos":"adj.","meaning":"大的"},{"w":"bike","phonetic_uk":"/baɪk/","phonetic_us":"/baɪk/","pos":"n.","meaning":"自行车"},{"w":"bird","phonetic_uk":"/bɜːd/","phonetic_us":"/bɜːrd/","pos":"n.","meaning":"鸟"},{"w":"black","phonetic_uk":"/blæk/","phonetic_us":"/blæk/","pos":"adj.; n.","meaning":"黑色的；黑色"},{"w":"blackboard","phonetic_uk":"/ˈblækbɔːd/","phonetic_us":"/ˈblækbɔːrd/","pos":"n.","meaning":"黑板"},{"w":"blue","phonetic_uk":"/bluː/","phonetic_us":"/bluː/","pos":"adj.; n.","meaning":"蓝色的；蓝色"},{"w":"boat","phonetic_uk":"/bəʊt/","phonetic_us":"/boʊt/","pos":"n.","meaning":"小船；舟"},{"w":"body","phonetic_uk":"/ˈbɒdi/","phonetic_us":"/ˈbɑːdi/","pos":"n.","meaning":"身体"},{"w":"book","phonetic_uk":"/bʊk/","phonetic_us":"/bʊk/","pos":"n.; v.","meaning":"书；预订"},{"w":"box","phonetic_uk":"/bɒks/","phonetic_us":"/bɑːks/","pos":"n.; v.","meaning":"盒；箱；拳击"},{"w":"boy","phonetic_uk":"/bɔɪ/","phonetic_us":"/bɔɪ/","pos":"n.","meaning":"男孩"},{"w":"bread","phonetic_uk":"/bred/","phonetic_us":"/bred/","pos":"n.","meaning":"面包"},{"w":"breakfast","phonetic_uk":"/ˈbrekfəst/","phonetic_us":"/ˈbrekfəst/","pos":"n.","meaning":"早餐"},{"w":"brother","phonetic_uk":"/ˈbrʌðə(r)/","phonetic_us":"/ˈbrʌðər/","pos":"n.","meaning":"兄弟"},{"w":"brown","phonetic_uk":"/braʊn/","phonetic_us":"/braʊn/","pos":"adj.; n.","meaning":"棕色的；棕色"},{"w":"bus","phonetic_uk":"/bʌs/","phonetic_us":"/bʌs/","pos":"n.","meaning":"公共汽车"},{"w":"but","phonetic_uk":"/bʌt; bət/","phonetic_us":"/bʌt/","pos":"conj.","meaning":"但是；然而"},{"w":"buy","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"v.","meaning":"买；购买"},{"w":"by","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"prep.; adv.","meaning":"乘；通过；在…旁"},{"w":"cake","phonetic_uk":"/keɪk/","phonetic_us":"/keɪk/","pos":"n.","meaning":"蛋糕"},{"w":"call","phonetic_uk":"/kɔːl/","phonetic_us":"/kɔːl/","pos":"v.; n.","meaning":"呼叫；称呼；打电话"},{"w":"candle","phonetic_uk":"/ˈkændl/","phonetic_us":"/ˈkændl/","pos":"n.","meaning":"蜡烛"},{"w":"candy","phonetic_uk":"/ˈkændi/","phonetic_us":"/ˈkændi/","pos":"n.","meaning":"糖果"},{"w":"car","phonetic_uk":"/kɑː(r)/","phonetic_us":"/kɑːr/","pos":"n.","meaning":"汽车；轿车"},{"w":"card","phonetic_uk":"/kɑːd/","phonetic_us":"/kɑːrd/","pos":"n.","meaning":"卡片；纸牌"},{"w":"careful","phonetic_uk":"/ˈkeəfl/","phonetic_us":"/ˈkerfl/","pos":"adj.","meaning":"小心的；仔细的"},{"w":"cat","phonetic_uk":"/kæt/","phonetic_us":"/kæt/","pos":"n.","meaning":"猫"},{"w":"catch","phonetic_uk":"/kætʃ/","phonetic_us":"/kætʃ/","pos":"v.","meaning":"抓住；接住；赶上"},{"w":"chair","phonetic_uk":"/tʃeə(r)/","phonetic_us":"/tʃer/","pos":"n.","meaning":"椅子"},{"w":"chicken","phonetic_uk":"/ˈtʃɪkɪn/","phonetic_us":"/ˈtʃɪkɪn/","pos":"n.","meaning":"鸡；鸡肉"},{"w":"child","phonetic_uk":"/tʃaɪld/","phonetic_us":"/tʃaɪld/","pos":"n.","meaning":"儿童；小孩"},{"w":"China","phonetic_uk":"/ˈtʃaɪnə/","phonetic_us":"/ˈtʃaɪnə/","pos":"n.","meaning":"中国"},{"w":"chore","phonetic_uk":"/tʃɔː(r)/","phonetic_us":"/tʃɔːr/","pos":"n.","meaning":"家务；杂务"},{"w":"city","phonetic_uk":"/ˈsɪti/","phonetic_us":"/ˈsɪti/","pos":"n.","meaning":"城市"},{"w":"class","phonetic_uk":"/klɑːs/","phonetic_us":"/klæs/","pos":"n.","meaning":"班级；课；阶级"},{"w":"classroom","phonetic_uk":"/ˈklɑːsruːm/","phonetic_us":"/ˈklæsruːm/","pos":"n.","meaning":"教室"},{"w":"clean","phonetic_uk":"/kliːn/","phonetic_us":"/kliːn/","pos":"adj.; v.","meaning":"干净的；打扫"},{"w":"clever","phonetic_uk":"/ˈklevə(r)/","phonetic_us":"/ˈklevər/","pos":"adj.","meaning":"聪明的"},{"w":"clock","phonetic_uk":"/klɒk/","phonetic_us":"/klɑːk/","pos":"n.","meaning":"时钟"},{"w":"close","phonetic_uk":"/kləʊz/","phonetic_us":"/kloʊz/","pos":"v.; adj.","meaning":"关闭；近的"},{"w":"clothes","phonetic_uk":"/kləʊðz/","phonetic_us":"/kloʊðz/","pos":"n.","meaning":"衣服（复数）"},{"w":"cloudy","phonetic_uk":"/ˈklaʊdi/","phonetic_us":"/ˈklaʊdi/","pos":"adj.","meaning":"多云的"},{"w":"cold","phonetic_uk":"/kəʊld/","phonetic_us":"/koʊld/","pos":"adj.; n.","meaning":"寒冷的；感冒"},{"w":"come","phonetic_uk":"/kʌm/","phonetic_us":"/kʌm/","pos":"v.","meaning":"来；来到"},{"w":"cook","phonetic_uk":"/kʊk/","phonetic_us":"/kʊk/","pos":"v.; n.","meaning":"烹调；厨师"},{"w":"cool","phonetic_uk":"/kuːl/","phonetic_us":"/kuːl/","pos":"adj.","meaning":"凉爽的；酷的"},{"w":"cry","phonetic_uk":"/kraɪ/","phonetic_us":"/kraɪ/","pos":"v.; n.","meaning":"哭；喊叫"},{"w":"cut","phonetic_uk":"/kʌt/","phonetic_us":"/kʌt/","pos":"v.; n.","meaning":"切；割；伤口"},{"w":"cute","phonetic_uk":"/kjuːt/","phonetic_us":"/kjuːt/","pos":"adj.","meaning":"可爱的"}];
+
+</script>
+<script>
+/* WORD POP — two-stage engine.
+   Stage 1 SPELL: scattered letters, tap in order to spell each target word.
+   Stage 2 MATCH: pair each English word with its Chinese meaning.
+   Includes phonetics/pos/meaning study cards, a local mistake book,
+   sound effects and a 3-star rating. */
 (function () {
   "use strict";
   const COLS = 8, ROWS = 8, CELLS = 64;
@@ -151,22 +208,48 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const boardEl = document.getElementById("board");
+  const matchEl = document.getElementById("matchboard");
   const targetListEl = document.getElementById("target-list");
+  const trayWrap = document.getElementById("tray");
   const trayEl = document.getElementById("tray-word");
   const el = {
     level: document.getElementById("hud-level"),
     grade: document.getElementById("hud-grade"),
     score: document.getElementById("hud-score"),
     found: document.getElementById("hud-found"),
+    progressLbl: document.getElementById("hud-progress-lbl"),
+    targetsTitle: document.getElementById("targets-title"),
     overlay: document.getElementById("overlay"),
     ovTitle: document.getElementById("ov-title"),
     ovText: document.getElementById("ov-text"),
     ovBtn: document.getElementById("ov-btn"),
-    studyRow: document.getElementById("study-row"),
+    studyCard: document.getElementById("study-card"),
     ovWord: document.getElementById("ov-word"),
+    ovUk: document.getElementById("ov-uk"),
+    ovUs: document.getElementById("ov-us"),
+    ovPos: document.getElementById("ov-pos"),
+    ovMeaning: document.getElementById("ov-meaning"),
     ovSpeak: document.getElementById("ov-speak"),
     studyProgress: document.getElementById("study-progress"),
   };
+
+  // ---------- sound (WebAudio, no assets) ----------
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.12, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) { /* audio unavailable */ }
+  }
+  const sndPick = () => tone(420, 0.08, "square", 0.06);
+  const sndPop = () => { tone(660, 0.1, "triangle", 0.12); setTimeout(() => tone(880, 0.12, "triangle", 0.12), 70); };
+  const sndBad = () => tone(160, 0.18, "sawtooth", 0.1);
+  const sndWin = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.14), i * 130));
 
   function speak(word) {
     try {
@@ -176,48 +259,79 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
         u.lang = "en-US"; u.rate = 0.85;
         window.speechSynthesis.speak(u);
       }
-    } catch (e) { /* speech unavailable: ignore */ }
+    } catch (e) { /* ignore */ }
   }
   el.ovSpeak.addEventListener("click", () => speak(el.ovWord.textContent));
 
+  // ---------- data ----------
   const LEVELS = window.GAME_DATA.levels;
   const WORDS = window.GAME_DATA.words;
+  const ENRICHED = window.ENRICHED || [];
   const PURE_RE = /^[A-Za-z]+$/;
+  const INFO = {};
+  ENRICHED.forEach(e => { INFO[e.w.toLowerCase()] = e; });
 
-  // ---- choose in-scope target words ----
+  // ---------- mistake book (localStorage) ----------
+  const LS_WRONG = "wordpop_wrong_v1";
+  function loadWrong() {
+    try { return JSON.parse(localStorage.getItem(LS_WRONG)) || {}; }
+    catch (e) { return {}; }
+  }
+  function addWrong(word) {
+    const all = loadWrong();
+    const k = word.toLowerCase();
+    all[k] = { n: (all[k] ? all[k].n : 0) + 1, last: Date.now() };
+    try { localStorage.setItem(LS_WRONG, JSON.stringify(all)); } catch (e) { /* ignore */ }
+  }
+  function clearWrong(word) {
+    const all = loadWrong();
+    delete all[word.toLowerCase()];
+    try { localStorage.setItem(LS_WRONG, JSON.stringify(all)); } catch (e) { /* ignore */ }
+  }
+
+  // ---------- target selection (prefer enriched + mistake book) ----------
   function chooseTargets(levelMeta) {
     const maxLen = levelMeta.level <= 5 ? 5 : levelMeta.level <= 8 ? 6 : 7;
-    const pool = WORDS.filter(o =>
-      levelMeta.allowed.includes(o.l) &&
-      PURE_RE.test(o.w) &&
-      o.w.length >= 2 && o.w.length <= maxLen
+    const inScope = new Set(
+      WORDS.filter(o => levelMeta.allowed.includes(o.l)).map(o => o.w.toLowerCase())
     );
-    const picked = [];
-    const used = new Set();
-    let guard = 0;
-    while (picked.length < TARGET_COUNT && guard++ < 6000) {
-      const o = pool[Math.floor(Math.random() * pool.length)];
-      const key = o.w.toLowerCase(); // lowercase only for de-duplication
-      if (!used.has(key)) { used.add(key); picked.push({ word: o.w, done: false }); }
+    // enriched words that fit this level and length
+    const enrichedPool = ENRICHED.filter(e =>
+      inScope.has(e.w.toLowerCase()) &&
+      e.w.length >= 2 && e.w.length <= maxLen &&
+      PURE_RE.test(e.w)
+    );
+    const wrong = loadWrong();
+    const wrongFirst = enrichedPool.filter(e => wrong[e.w.toLowerCase()]);
+    const rest = enrichedPool.filter(e => !wrong[e.w.toLowerCase()]);
+    const ordered = wrongFirst.concat(rest);
+    const picked = [], used = new Set(), guard = { v: 0 };
+    while (picked.length < TARGET_COUNT && guard.v++ < 6000) {
+      const e = ordered[Math.floor(Math.random() * ordered.length)];
+      if (!e) break;
+      const key = e.w.toLowerCase();
+      if (!used.has(key)) {
+        used.add(key);
+        picked.push({ word: e.w, info: INFO[key], done: false, matched: false });
+      }
     }
     return picked;
   }
 
-  // ---- state ----
-  let levelIndex = 0, totalScore = 0;
+  // ---------- state ----------
+  let levelIndex = 0, totalScore = 0, phase = "spell", wrongCount = 0;
   let targets = [], grid = [], picked = [], busy = false;
+  let selEn = null, selZh = null, matchBusy = false;
 
   function randomLetter() {
-    // weight toward common English letters so the board feels natural
     const bag = "eeeeeeaaaaooiinntrrssldcuumhgbpfywvkjxzq";
     return bag[Math.floor(Math.random() * bag.length)];
   }
 
   function buildBoard() {
     const letters = [];
-    targets.forEach(t => t.word.split("").forEach(ch => letters.push(ch)));
+    targets.forEach(t => t.word.toLowerCase().split("").forEach(ch => letters.push(ch)));
     while (letters.length < CELLS) letters.push(randomLetter());
-    // shuffle
     for (let i = letters.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [letters[i], letters[j]] = [letters[j], letters[i]];
@@ -231,14 +345,15 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
     }
   }
 
-  // ---- rendering ----
+  // ---------- spell board rendering ----------
   function render(popSet) {
     boardEl.innerHTML = "";
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const cell = grid[r][c];
         const t = document.createElement("div");
-        const colorIdx = (cell.letter.charCodeAt(0) - 97) % 6;
+        const low = cell.letter.toLowerCase();
+        const colorIdx = (low.charCodeAt(0) - 97) % 6;
         t.className = "tile l" + colorIdx;
         t.dataset.r = r; t.dataset.c = c;
         t.textContent = cell.letter;
@@ -248,22 +363,19 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
       }
     }
   }
-
-  function renderFall() {
-    render();
-    boardEl.querySelectorAll(".tile").forEach(t => t.classList.add("fall"));
-  }
+  function renderFall() { render(); boardEl.querySelectorAll(".tile").forEach(t => t.classList.add("fall")); }
 
   function renderTargets() {
     targetListEl.innerHTML = "";
     targets.forEach(t => {
       const c = document.createElement("div");
-      if (t.done) {
-        c.className = "chip done";
-        c.textContent = t.word; // reveal only after it is spelled correctly
+      if (phase === "spell" && t.done) {
+        c.className = "chip done"; c.textContent = t.word;
+      } else if (phase === "spell") {
+        c.className = "chip blank"; c.textContent = "_".repeat(t.word.length);
       } else {
-        c.className = "chip blank";
-        c.textContent = "_".repeat(t.word.length); // length hint only, no answer
+        c.className = "chip " + (t.matched ? "done" : "blank");
+        c.textContent = t.matched ? t.word : "_".repeat(t.word.length);
       }
       targetListEl.appendChild(c);
     });
@@ -272,16 +384,21 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
   function updateTray() {
     trayEl.textContent = picked.map(p => grid[p.r][p.c].letter).join("") || "\u00a0";
   }
-
   function updateHud() {
     const L = LEVELS[levelIndex];
     el.level.textContent = levelIndex + 1;
     el.grade.textContent = L.grade.replace("Grade ", "G");
     el.score.textContent = totalScore;
-    el.found.textContent = targets.filter(t => t.done).length + "/" + targets.length;
+    if (phase === "spell") {
+      el.progressLbl.textContent = "SPELL";
+      el.found.textContent = targets.filter(t => t.done).length + "/" + targets.length;
+    } else {
+      el.progressLbl.textContent = "MATCH";
+      el.found.textContent = targets.filter(t => t.matched).length + "/" + targets.length;
+    }
   }
 
-  // ---- gravity / refill ----
+  // ---------- gravity / refill ----------
   function collapse() {
     for (let c = 0; c < COLS; c++) {
       let write = ROWS - 1;
@@ -299,38 +416,37 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
   async function popMatching(target) {
     busy = true;
     const popSet = picked.slice();
-    render(popSet);
+    render(popSet); sndPop();
     await sleep(300);
     popSet.forEach(p => { grid[p.r][p.c] = null; });
     target.done = true;
     totalScore += target.word.length * 15;
+    clearWrong(target.word); // spelled correctly -> remove from mistake book
     picked = []; updateTray();
-    collapse();
-    renderFall();
+    collapse(); renderFall();
     await sleep(280);
-    renderTargets();
-    updateHud();
+    renderTargets(); updateHud();
     busy = false;
-    if (targets.every(t => t.done)) winLevel();
+    if (targets.every(t => t.done)) startMatchPhase();
   }
 
   function isPrefix(s) {
-    return targets.some(t => !t.done && t.word.startsWith(s));
+    return targets.some(t => !t.done && t.word.toLowerCase().startsWith(s.toLowerCase()));
   }
 
   function handleTile(r, c) {
-    if (busy) return;
+    if (busy || phase !== "spell") return;
     const existing = picked.findIndex(p => p.r === r && p.c === c);
     if (existing >= 0) { picked.splice(existing, 1); render(); updateTray(); return; }
-    picked.push({ r, c });
-    render(); updateTray();
+    picked.push({ r, c }); sndPick(); render(); updateTray();
     const word = picked.map(p => grid[p.r][p.c].letter).join("");
-    const target = targets.find(t => !t.done && t.word === word);
+    const target = targets.find(t => !t.done && t.word.toLowerCase() === word.toLowerCase());
     if (target) { popMatching(target); return; }
-    // gentle feedback once the string can't lead anywhere
     if (word.length >= 2 && !isPrefix(word)) {
+      wrongCount++; addWrong(word);
       const tile = boardEl.querySelector("[data-r='" + r + "'][data-c='" + c + "']");
       if (tile) tile.classList.add("shake");
+      sndBad();
     }
   }
 
@@ -338,56 +454,134 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
     const t = e.target.closest(".tile");
     if (t) handleTile(Number(t.dataset.r), Number(t.dataset.c));
   });
-
   document.getElementById("btn-clear").addEventListener("click", () => {
-    if (busy) return;
+    if (busy || phase !== "spell") return;
     picked = []; render(); updateTray();
   });
 
-  // ---- flow ----
+  // ---------- stage 2: English <-> Chinese matching ----------
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startMatchPhase() {
+    phase = "match";
+    boardEl.classList.add("hidden");
+    trayWrap.classList.add("hidden");
+    matchEl.classList.remove("hidden");
+    el.targetsTitle.textContent = "WORDS TO MATCH";
+    renderMatch();
+    renderTargets(); updateHud();
+    showOverlay("MATCH TIME", "Tap an English word, then tap its Chinese meaning. A correct pair pops!", "GO", () => {});
+  }
+
+  function renderMatch() {
+    matchEl.innerHTML = "";
+    const enCol = document.createElement("div");
+    enCol.className = "mcol";
+    const zhCol = document.createElement("div");
+    zhCol.className = "mcol";
+    shuffle(targets).forEach(t => {
+      const b = document.createElement("button");
+      b.className = "mcard en"; b.textContent = t.word; b.dataset.key = t.word.toLowerCase();
+      enCol.appendChild(b);
+    });
+    shuffle(targets).forEach(t => {
+      const b = document.createElement("button");
+      b.className = "mcard zh"; b.textContent = t.info.meaning; b.dataset.key = t.word.toLowerCase();
+      zhCol.appendChild(b);
+    });
+    matchEl.appendChild(enCol); matchEl.appendChild(zhCol);
+  }
+
+  matchEl.addEventListener("click", async e => {
+    const card = e.target.closest(".mcard");
+    if (!card || matchBusy || card.classList.contains("gone")) return;
+    if (card.classList.contains("en")) {
+      if (selEn) selEn.classList.remove("sel");
+      selEn = card; card.classList.add("sel"); sndPick();
+    } else {
+      if (selZh) selZh.classList.remove("sel");
+      selZh = card; card.classList.add("sel"); sndPick();
+    }
+    if (selEn && selZh) {
+      const a = selEn, b = selZh;
+      matchBusy = true;
+      if (a.dataset.key === b.dataset.key) {
+        const t = targets.find(x => x.word.toLowerCase() === a.dataset.key);
+        t.matched = true; totalScore += 20; clearWrong(t.word);
+        a.classList.add("gone"); b.classList.add("gone"); sndPop();
+        await sleep(220);
+        a.classList.remove("sel"); b.classList.remove("sel");
+        selEn = null; selZh = null; matchBusy = false;
+        renderTargets(); updateHud();
+        if (targets.every(x => x.matched)) winLevel();
+      } else {
+        wrongCount++; addWrong(a.dataset.key);
+        a.classList.add("shake"); b.classList.add("shake"); sndBad();
+        await sleep(400);
+        a.classList.remove("shake", "sel"); b.classList.remove("shake", "sel");
+        selEn = null; selZh = null; matchBusy = false;
+      }
+    }
+  });
+
+  // ---------- study / flow ----------
   let studyIndex = 0, inStudy = false;
   function showStudyCard() {
-    const w = targets[studyIndex].word;
-    el.ovWord.textContent = w;
+    const t = targets[studyIndex];
+    el.ovWord.textContent = t.word;
+    el.ovUk.textContent = "UK " + t.info.phonetic_uk;
+    el.ovUs.textContent = "US " + t.info.phonetic_us;
+    el.ovPos.textContent = t.info.pos;
+    el.ovMeaning.textContent = t.info.meaning;
     el.studyProgress.textContent = (studyIndex + 1) + " / " + targets.length;
     el.ovBtn.textContent = studyIndex === targets.length - 1 ? "I'M READY — START" : "NEXT";
-    speak(w);
+    speak(t.word);
   }
   function beginStudy() {
     studyIndex = 0; inStudy = true;
     el.ovTitle.textContent = "STUDY TIME";
-    el.ovText.textContent = "Read and remember every word. They will be scrambled next.";
-    el.studyRow.classList.remove("hidden");
+    el.ovText.textContent = "Remember the spelling, sounds and meaning. They will be scrambled next.";
+    el.studyCard.classList.remove("hidden");
     el.studyProgress.classList.remove("hidden");
     showStudyCard();
     el.overlay.classList.remove("hidden");
   }
-  function endStudy() {
-    inStudy = false;
-    el.studyRow.classList.add("hidden");
-    el.studyProgress.classList.add("hidden");
-    el.overlay.classList.add("hidden");
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  }
 
   function startLevel(i) {
-    levelIndex = i;
+    levelIndex = i; phase = "spell"; wrongCount = 0;
+    selEn = null; selZh = null;
     targets = chooseTargets(LEVELS[i]);
-    picked = [];
-    buildBoard();
-    render(); renderTargets(); updateTray(); updateHud();
+    picked = []; busy = false;
+    boardEl.classList.remove("hidden");
+    trayWrap.classList.remove("hidden");
+    matchEl.classList.add("hidden");
+    el.targetsTitle.textContent = "WORDS TO SPELL";
+    buildBoard(); render(); renderTargets(); updateTray(); updateHud();
     beginStudy();
   }
 
+  function stars() {
+    if (wrongCount === 0) return 3;
+    if (wrongCount <= 2) return 2;
+    return 1;
+  }
+
   function winLevel() {
+    sndWin();
+    const star = "★".repeat(stars()) + "☆".repeat(3 - stars());
     if (levelIndex >= LEVELS.length - 1) {
-      showOverlay("ALL CLEAR!", "You spelled your way through every grade. Total score: " + totalScore, "PLAY AGAIN", () => {
-        totalScore = 0; startLevel(0);
-      });
+      showOverlay("ALL CLEAR! " + star, "You finished every grade. Total score: " + totalScore +
+        "  Mistakes this level: " + wrongCount, "PLAY AGAIN", () => { totalScore = 0; startLevel(0); });
     } else {
-      showOverlay("LEVEL CLEAR", "All words spelled! Next: " + LEVELS[levelIndex + 1].grade, "NEXT", () => {
-        startLevel(levelIndex + 1);
-      });
+      showOverlay("LEVEL CLEAR  " + star, "Mistakes: " + wrongCount +
+        "  Next: " + LEVELS[levelIndex + 1].grade, "NEXT", () => startLevel(levelIndex + 1));
     }
   }
 
@@ -395,25 +589,30 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
     el.ovTitle.textContent = title;
     el.ovText.textContent = text;
     el.ovBtn.textContent = btn;
-    el.studyRow.classList.add("hidden");
+    el.studyCard.classList.add("hidden");
     el.studyProgress.classList.add("hidden");
     el.overlay.classList.remove("hidden");
     el.ovBtn.onclick = () => {
       if (inStudy) {
         if (studyIndex < targets.length - 1) { studyIndex++; showStudyCard(); }
-        else endStudy();
+        else {
+          inStudy = false;
+          el.studyCard.classList.add("hidden");
+          el.studyProgress.classList.add("hidden");
+          el.overlay.classList.add("hidden");
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        }
         return;
       }
       el.overlay.classList.add("hidden"); onClick();
     };
   }
 
-  // debug hook (harmless): jump straight to a level, 0-based
   window.__popStart = startLevel;
+  window.__popTargets = () => targets;
 
-  showOverlay("WORD POP", "Letters are scattered. Tap letters in order to spell a word from the list — spell it right and the letters pop!", "START", () => {
-    totalScore = 0; startLevel(0);
-  });
+  showOverlay("WORD POP", "First spell each word, then match it to its Chinese meaning. Wrong words go into your mistake book and come back for review.",
+    "START", () => { totalScore = 0; startLevel(0); });
 })();
 
 </script>
