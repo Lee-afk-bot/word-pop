@@ -176,6 +176,14 @@ body{
 .t-edit-word{ font-size:24px; font-weight:bold; color:#ffd86a; margin-bottom:12px; letter-spacing:1px; }
 .teacher-exit{ margin-top:16px; }
 
+/* Level picker (main menu) */
+.level-picker{ display:flex; flex-direction:column; gap:11px; margin-bottom:16px; }
+.lp-group{ text-align:left; }
+.lp-gl{ font-size:10px; letter-spacing:1px; color:#8fa3bb; margin-bottom:5px; }
+.lp-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.lp-btn{ font-family:inherit; font-weight:bold; font-size:13px; cursor:pointer; background:#1d2b3c; color:#cfe0f2; border:2px solid #34506c; border-radius:6px; padding:8px 12px; }
+.lp-btn:active{ background:#2c4258; transform:translateY(1px); }
+
 /* ===== Senior theme (level 6+): calmer, professional, less "cartoon" ===== */
 body[data-theme="senior"]{ background:#0a0e14; }
 body[data-theme="senior"] #app{ padding:8px 10px; }
@@ -237,8 +245,11 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
   <div class="panel teacher-panel">
     <h1>TEACHER</h1>
     <div id="teacher-login">
+      <label class="auth-field"><span>TEACHER NAME</span>
+        <input id="teacher-name" type="text" maxlength="20" autocomplete="off" placeholder="Teacher name">
+      </label>
       <label class="auth-field"><span>TEACHER PASSWORD</span>
-        <input id="teacher-pass" type="password" maxlength="30" placeholder="Set or enter teacher password">
+        <input id="teacher-pass" type="password" maxlength="30" placeholder="Teacher password">
       </label>
       <div id="teacher-err" class="auth-error hidden"></div>
       <div class="btn-row">
@@ -333,10 +344,16 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
     </div>
     <div id="study-progress" class="study-progress hidden"></div>
     <p id="ov-text">First spell each word, then match it to its Chinese meaning.</p>
+    <div id="level-picker" class="level-picker hidden">
+      <div class="lp-group"><div class="lp-gl">PRIMARY</div><div class="lp-row" data-group="primary"></div></div>
+      <div class="lp-group"><div class="lp-gl">JUNIOR HIGH</div><div class="lp-row" data-group="junior"></div></div>
+      <div class="lp-group"><div class="lp-gl">SENIOR HIGH</div><div class="lp-row" data-group="senior"></div></div>
+    </div>
     <div class="btn-row">
       <button id="ov-back" class="btn btn-ghost hidden">BACK</button>
       <button id="ov-btn" class="btn">START</button>
     </div>
+    <button id="menu-teacher" class="link-btn">Teacher</button>
   </div>
 </div>
 
@@ -484,23 +501,31 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   }
 
   // ---- entry / password ----
-  $("teacher-entry").addEventListener("click", () => {
+  function openTeacher() {
     $("auth-overlay").classList.add("hidden");
     teacherOverlay.classList.remove("hidden");
     $("teacher-login").classList.remove("hidden");
     $("teacher-console").classList.add("hidden");
     $("teacher-err").classList.add("hidden");
+  }
+  ["teacher-entry", "menu-teacher"].forEach(id => {
+    const b = $(id);
+    if (b) b.addEventListener("click", openTeacher);
   });
   $("teacher-back").addEventListener("click", () => {
     teacherOverlay.classList.add("hidden");
-    $("auth-overlay").classList.remove("hidden");
+    if (typeof window.__popMenu === "function") window.__popMenu();
   });
+  // Fixed teacher credentials. Both must match to enter.
+  const TEACHER_NAME = "陈永兰";
+  const TEACHER_PASS = "liheng520CYL";
   $("teacher-login-btn").addEventListener("click", () => {
+    const name = $("teacher-name").value.trim();
     const pw = $("teacher-pass").value;
-    if (!pw || pw.length < 3) { showTerr("Password must be at least 3 characters."); return; }
-    const existing = teacherHash();
-    if (!existing) { localStorage.setItem(T_KEY, JSON.stringify({ hash: djb2(pw), created: Date.now() })); }
-    else if (existing.hash !== djb2(pw)) { showTerr("Wrong teacher password."); return; }
+    if (name !== TEACHER_NAME || pw !== TEACHER_PASS) {
+      showTerr("Teacher name or password is incorrect.");
+      return;
+    }
     openConsole();
   });
   function showTerr(m) { const e = $("teacher-err"); e.textContent = m; e.classList.remove("hidden"); }
@@ -586,11 +611,12 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   const COLS = 8, ROWS = 8, CELLS = 64;
   // Fewer words per level at first, ramping up gradually so the cognitive
   // load stays manageable for young learners (capped at 6).
+  // Each level acts as one unit and carries more words. The 58-letter cap in
+  // chooseTargets() keeps the board valid even when words run long.
   function targetCount(levelIndex) {
-    if (levelIndex <= 1) return 3;
-    if (levelIndex <= 4) return 4;
-    if (levelIndex <= 7) return 5;
-    return 6;
+    if (levelIndex <= 4) return 10; // primary
+    if (levelIndex <= 7) return 12; // junior high
+    return 14; // senior high
   }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -621,6 +647,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     ovBack: document.getElementById("ov-back"),
     timer: document.getElementById("hud-timer"),
     par: document.getElementById("hud-par"),
+    levelPicker: document.getElementById("level-picker"),
   };
 
   // ---------- sound (WebAudio, no assets) ----------
@@ -703,12 +730,14 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     const rest = enrichedPool.filter(e => !wrong[e.w.toLowerCase()]);
     const ordered = wrongFirst.concat(rest);
     const picked = [], used = new Set(), guard = { v: 0 };
+    const MAX_LETTERS = 58; // keep total letters within the 64-cell board
+    let letterTotal = 0;
     while (picked.length < count && guard.v++ < 6000) {
       const e = ordered[Math.floor(Math.random() * ordered.length)];
       if (!e) break;
       const key = e.w.toLowerCase();
-      if (!used.has(key)) {
-        used.add(key);
+      if (!used.has(key) && letterTotal + e.w.length <= MAX_LETTERS) {
+        used.add(key); letterTotal += e.w.length;
         picked.push({ word: e.w, info: INFO[key], done: false, matched: false });
       }
     }
@@ -1003,6 +1032,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     // Age-based theme: levels 1-5 (primary) use the playful junior look;
     // level 6+ switches to a calmer, professional senior look.
     document.body.dataset.theme = LEVELS[i].level <= 5 ? "junior" : "senior";
+    saveProgress(i);
     selEn = null; selZh = null;
     targets = chooseTargets(LEVELS[i], targetCount(i));
     picked = []; busy = false;
@@ -1060,6 +1090,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     el.studyCard.classList.add("hidden");
     el.studyProgress.classList.add("hidden");
     el.ovBack.classList.add("hidden");
+    el.levelPicker.classList.add("hidden");
     el.overlay.classList.remove("hidden");
     el.ovBtn.onclick = () => {
       if (inStudy) {
@@ -1080,14 +1111,58 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   window.__popStart = startLevel;
   window.__popTargets = () => targets;
 
-  function boot() {
-    const nick = window.Profile && window.Profile.current();
-    showOverlay("WORD POP" + (nick ? " — " + nick : ""),
-      "First spell each word, then match it to its Chinese meaning. Wrong words go into your mistake book and come back for review.",
-      "START", () => { totalScore = 0; startLevel(0); });
+  // ---- per-device progress (no account needed) ----
+  const PROG_KEY = "wordpop_progress_v1";
+  function loadProgress() {
+    const v = parseInt(localStorage.getItem(PROG_KEY), 10);
+    return Number.isFinite(v) && v >= 0 && v < LEVELS.length ? v : 0;
   }
-  // Wait for local auth; auth.js auto-dispatches when already signed in.
-  document.addEventListener("wordpop:auth", boot, { once: true });
+  function saveProgress(i) { try { localStorage.setItem(PROG_KEY, String(i)); } catch (e) { /* ignore */ } }
+
+  // ---- level picker ----
+  function renderPicker() {
+    const rows = {
+      primary: document.querySelector('.lp-row[data-group="primary"]'),
+      junior: document.querySelector('.lp-row[data-group="junior"]'),
+      senior: document.querySelector('.lp-row[data-group="senior"]')
+    };
+    Object.values(rows).forEach(r => { r.innerHTML = ""; });
+    LEVELS.forEach((L, i) => {
+      const g = L.level <= 5 ? rows.primary : L.level <= 8 ? rows.junior : rows.senior;
+      const b = document.createElement("button");
+      b.className = "lp-btn";
+      b.textContent = L.grade.replace("Grade ", "G");
+      b.title = "Start at " + L.grade;
+      b.addEventListener("click", () => {
+        el.overlay.classList.add("hidden");
+        totalScore = 0; startLevel(i);
+      });
+      g.appendChild(b);
+    });
+  }
+
+  function showMainMenu() {
+    renderPicker();
+    el.levelPicker.classList.remove("hidden");
+    const last = loadProgress();
+    el.ovTitle.textContent = "WORD POP";
+    el.ovText.textContent = "Pick a level to start. First spell each word, then match it to its Chinese meaning.";
+    el.ovBtn.textContent = last > 0 ? "CONTINUE (LEVEL " + (last + 1) + ")" : "START LEVEL 1";
+    el.studyCard.classList.add("hidden");
+    el.studyProgress.classList.add("hidden");
+    el.ovBack.classList.add("hidden");
+    el.overlay.classList.remove("hidden");
+    el.ovBtn.onclick = () => {
+      el.overlay.classList.add("hidden");
+      totalScore = 0; startLevel(last);
+    };
+  }
+
+  // No login: hide the auth overlay and go straight to the menu.
+  const authOverlay = document.getElementById("auth-overlay");
+  if (authOverlay) authOverlay.classList.add("hidden");
+  showMainMenu();
+  window.__popMenu = showMainMenu;
 })();
 
 </script>
