@@ -28,7 +28,10 @@ body{
 
 /* Target words */
 .targets{ margin:10px 0 8px; }
-.targets-title{ font-size:10px; letter-spacing:1px; color:#8fa3bb; margin-bottom:6px; }
+.title-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; }
+.targets-title{ font-size:10px; letter-spacing:1px; color:#8fa3bb; }
+.hud-timer{ font-size:12px; font-weight:bold; color:#7fd6ea; letter-spacing:1px; white-space:nowrap; }
+.hud-timer #hud-par{ color:#8fa3bb; font-weight:normal; font-size:11px; }
 .target-list{ display:flex; flex-wrap:wrap; gap:6px; }
 .chip{
   font-size:13px; font-weight:bold; letter-spacing:1px;
@@ -134,9 +137,154 @@ body{
 .mcard.gone{ animation:pop .28s ease forwards; pointer-events:none; }
 .mcard.shake{ animation:shake .3s ease; }
 
+/* Auth panel */
+.auth-panel{ max-width:380px; }
+.auth-tabs{ display:flex; gap:8px; margin-bottom:18px; }
+.auth-tab{
+  flex:1; font-family:inherit; font-weight:bold; letter-spacing:1px; cursor:pointer;
+  background:#1a2737; color:#8fa3bb; border:2px solid #2a3a4e; border-radius:8px; padding:10px 0;
+}
+.auth-tab.active{ background:#3f5570; color:#ffd86a; border-color:#5a7796; }
+.auth-field{ display:flex; flex-direction:column; gap:5px; text-align:left; margin-bottom:14px; }
+.auth-field span{ font-size:11px; letter-spacing:1px; color:#8fa3bb; }
+.auth-field input{
+  font-family:inherit; font-size:16px; color:#e8eef6; background:#0f1826;
+  border:2px solid #2f4a66; border-radius:8px; padding:12px; outline:none;
+}
+.auth-field input:focus{ border-color:#ffd86a; }
+.auth-error{
+  font-family:"PingFang SC","Microsoft YaHei",ui-sans-serif,sans-serif;
+  font-size:13px; color:#ff8a8a; background:#3a1d1d; border:1px solid #7a3a3a;
+  border-radius:8px; padding:9px; margin-bottom:14px; line-height:1.4;
+}
+.auth-note{ font-size:11px; color:#6b7d92; margin-top:14px; margin-bottom:0; line-height:1.4; }
+.link-btn{ background:none; border:0; color:#7fd0e0; font-family:inherit; font-size:13px; cursor:pointer; margin-top:10px; text-decoration:underline; }
+
+/* Teacher console */
+.teacher-panel{ width:min(100%,460px); max-height:92dvh; overflow:auto; }
+.teacher-tabs{ display:flex; gap:6px; margin-bottom:14px; }
+.ttab{ flex:1; font-family:inherit; font-weight:bold; font-size:12px; cursor:pointer; background:#1a2737; color:#8fa3bb; border:2px solid #2a3a4e; border-radius:7px; padding:9px 4px; }
+.ttab.active{ background:#3f5570; color:#ffd86a; border-color:#5a7796; }
+.tpane-note{ font-size:13px; color:#8fa3bb; padding:18px 0; }
+.t-search{ width:100%; font-family:inherit; font-size:15px; color:#e8eef6; background:#0f1826; border:2px solid #2f4a66; border-radius:8px; padding:11px 12px; outline:none; margin-bottom:10px; }
+.t-search:focus{ border-color:#ffd86a; }
+.t-wordlist{ display:flex; flex-wrap:wrap; gap:6px; max-height:170px; overflow:auto; margin-bottom:12px; }
+.t-item{ font-family:inherit; font-weight:bold; font-size:13px; cursor:pointer; background:#1d2b3c; color:#cfe0f2; border:1px solid #34506c; border-radius:6px; padding:7px 11px; }
+.t-item:active{ background:#2c4258; }
+.t-empty{ font-size:12px; color:#7d92ab; padding:8px; }
+.t-edit{ background:#0f1826; border:2px solid #2f4a66; border-radius:8px; padding:14px; }
+.t-edit-word{ font-size:24px; font-weight:bold; color:#ffd86a; margin-bottom:12px; letter-spacing:1px; }
+.teacher-exit{ margin-top:16px; }
+
+/* ===== Senior theme (level 6+): calmer, professional, less "cartoon" ===== */
+body[data-theme="senior"]{ background:#0a0e14; }
+body[data-theme="senior"] #app{ padding:8px 10px; }
+body[data-theme="senior"] .hud-cell{ background:#11171f; border:1px solid #26303c; border-radius:4px; }
+body[data-theme="senior"] .hud-cell.grade{ border-color:#2c4a47; }
+body[data-theme="senior"] .val{ color:#7fd6ea; font-size:17px; }
+body[data-theme="senior"] .hud-cell.grade .val{ color:#7fc4b8; }
+body[data-theme="senior"] .lbl{ color:#6b7a8a; letter-spacing:2px; }
+body[data-theme="senior"] .panel{ background:#11171f; border:1px solid #2c3845; border-radius:6px; }
+body[data-theme="senior"] .panel h1{ color:#7fd6ea; text-shadow:none; letter-spacing:3px; }
+body[data-theme="senior"] .panel p{ color:#9fb0c0; }
+body[data-theme="senior"] .btn{ background:#2f6f86; color:#eaf6fa; box-shadow:0 4px 0 #214d5e; border-radius:5px; letter-spacing:2px; }
+body[data-theme="senior"] .btn:active{ box-shadow:0 2px 0 #214d5e; }
+body[data-theme="senior"] .btn-ghost{ background:#1d2733; box-shadow:0 4px 0 #141c26; }
+body[data-theme="senior"] .btn-ghost:active{ box-shadow:0 2px 0 #141c26; }
+body[data-theme="senior"] .chip{ background:#11171f; border:1px solid #2a3744; border-radius:4px; }
+body[data-theme="senior"] .chip.done{ background:#132a2c; border-color:#3a7a78; color:#7fc4b8; }
+body[data-theme="senior"] .chip.blank{ color:#5d6b7a; }
+body[data-theme="senior"] .tile{ border:1px solid rgba(0,0,0,.5); border-radius:4px; box-shadow:none; }
+body[data-theme="senior"] .tile.picked{ outline:2px solid #7fd6ea; }
+body[data-theme="senior"] .tray-word{ background:#11171f; border:1px solid #2c3845; border-radius:4px; color:#7fd6ea; }
+body[data-theme="senior"] .mini-btn{ background:#263340; box-shadow:0 3px 0 #1a242e; border-radius:4px; }
+body[data-theme="senior"] .study-card{ background:#0e141c; border:1px solid #2c3845; border-radius:6px; }
+body[data-theme="senior"] .ov-word{ color:#7fd6ea; text-shadow:none; border-color:#2c3845; background:#0a0f15; }
+body[data-theme="senior"] .sc-meaning{ color:#7fc4b8; }
+body[data-theme="senior"] .mcard{ border:1px solid rgba(0,0,0,.5); border-radius:5px; box-shadow:none; }
+body[data-theme="senior"] .mcard.sel{ outline:2px solid #7fd6ea; }
+body[data-theme="senior"] .mcard.en{ background:#274b63; }
+body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
+
 </style>
 </head>
 <body>
+<div id="auth-overlay" class="overlay">
+  <div class="panel auth-panel">
+    <h1>WORD POP</h1>
+    <div class="auth-tabs">
+      <button id="tab-login" class="auth-tab active">LOG IN</button>
+      <button id="tab-register" class="auth-tab">REGISTER</button>
+    </div>
+    <label class="auth-field">
+      <span>NICKNAME</span>
+      <input id="auth-nick" type="text" maxlength="14" autocomplete="off" placeholder="Make up a name">
+    </label>
+    <label class="auth-field">
+      <span>PASSWORD</span>
+      <input id="auth-pass" type="password" maxlength="30" placeholder="Make up a password">
+    </label>
+    <div id="auth-error" class="auth-error hidden"></div>
+    <div class="btn-row">
+      <button id="auth-submit" class="btn">LOG IN</button>
+    </div>
+    <p class="auth-note">Stored only on this device. Pick a name and password you can remember.</p>
+    <button id="teacher-entry" class="link-btn">I'm a teacher</button>
+  </div>
+</div>
+
+<div id="teacher-overlay" class="overlay hidden">
+  <div class="panel teacher-panel">
+    <h1>TEACHER</h1>
+    <div id="teacher-login">
+      <label class="auth-field"><span>TEACHER PASSWORD</span>
+        <input id="teacher-pass" type="password" maxlength="30" placeholder="Set or enter teacher password">
+      </label>
+      <div id="teacher-err" class="auth-error hidden"></div>
+      <div class="btn-row">
+        <button id="teacher-login-btn" class="btn">ENTER</button>
+        <button id="teacher-back" class="btn btn-ghost">BACK</button>
+      </div>
+      <p class="auth-note">First time? Enter a new password to create the teacher account on this device.</p>
+    </div>
+
+    <div id="teacher-console" class="hidden">
+      <div class="teacher-tabs">
+        <button class="ttab active" data-tab="words">EDIT WORDS</button>
+        <button class="ttab" data-tab="units">UNITS</button>
+        <button class="ttab" data-tab="ranks">LEADERBOARD</button>
+      </div>
+
+      <div class="tpane" data-pane="words">
+        <input id="t-search" class="t-search" type="text" placeholder="Search a word, e.g. apple">
+        <div id="t-wordlist" class="t-wordlist"></div>
+        <div id="t-edit" class="t-edit hidden">
+          <div class="t-edit-word" id="t-edit-word"></div>
+          <label class="auth-field"><span>UK PHONETIC</span><input id="t-uk" type="text"></label>
+          <label class="auth-field"><span>US PHONETIC</span><input id="t-us" type="text"></label>
+          <label class="auth-field"><span>PART OF SPEECH</span><input id="t-pos" type="text"></label>
+          <label class="auth-field"><span>CHINESE MEANING</span><input id="t-meaning" type="text"></label>
+          <div class="btn-row">
+            <button id="t-save" class="btn">SAVE</button>
+            <button id="t-cancel" class="btn btn-ghost">CANCEL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tpane hidden" data-pane="units">
+        <p class="tpane-note">Unit management arrives with the cloud sync step.</p>
+      </div>
+      <div class="tpane hidden" data-pane="ranks">
+        <p class="tpane-note">Leaderboard arrives with the cloud sync step.</p>
+      </div>
+
+      <div class="btn-row teacher-exit">
+        <button id="teacher-logout" class="btn btn-ghost">LOG OUT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="app">
   <header class="hud">
     <div class="hud-cell"><span class="lbl">LEVEL</span><span id="hud-level" class="val">1</span></div>
@@ -146,7 +294,10 @@ body{
   </header>
 
   <section class="targets">
-    <div class="targets-title" id="targets-title">WORDS TO SPELL</div>
+    <div class="title-row">
+      <div class="targets-title" id="targets-title">WORDS TO SPELL</div>
+      <div id="hud-timer" class="hud-timer hidden">TIME 00:00 <span id="hud-par"></span></div>
+    </div>
     <div id="target-list" class="target-list"></div>
   </section>
 
@@ -163,7 +314,7 @@ body{
   </section>
 </div>
 
-<div id="overlay" class="overlay">
+<div id="overlay" class="overlay hidden">
   <div class="panel">
     <h1 id="ov-title">WORD POP</h1>
     <div id="study-card" class="study-card hidden">
@@ -196,6 +347,232 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
 </script>
 <script>
 window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/","pos":"art.","meaning":"一（个、件…）"},{"w":"about","phonetic_uk":"/əˈbaʊt/","phonetic_us":"/əˈbaʊt/","pos":"prep.; adv.","meaning":"关于；大约"},{"w":"after","phonetic_uk":"/ˈɑːftə(r)/","phonetic_us":"/ˈæftər/","pos":"prep.; conj.","meaning":"在…之后"},{"w":"again","phonetic_uk":"/əˈɡen/","phonetic_us":"/əˈɡen/","pos":"adv.","meaning":"再；又"},{"w":"age","phonetic_uk":"/eɪdʒ/","phonetic_us":"/eɪdʒ/","pos":"n.","meaning":"年龄；年纪"},{"w":"air","phonetic_uk":"/eə(r)/","phonetic_us":"/er/","pos":"n.","meaning":"空气；空中"},{"w":"all","phonetic_uk":"/ɔːl/","phonetic_us":"/ɔːl/","pos":"adj.; pron.","meaning":"所有的；全部"},{"w":"also","phonetic_uk":"/ˈɔːlsəʊ/","phonetic_us":"/ˈɔːlsoʊ/","pos":"adv.","meaning":"也；而且"},{"w":"and","phonetic_uk":"/ænd; ənd/","phonetic_us":"/ænd; ənd/","pos":"conj.","meaning":"和；及；与"},{"w":"animal","phonetic_uk":"/ˈænɪml/","phonetic_us":"/ˈænɪml/","pos":"n.","meaning":"动物"},{"w":"apple","phonetic_uk":"/ˈæpl/","phonetic_us":"/ˈæpl/","pos":"n.","meaning":"苹果"},{"w":"art","phonetic_uk":"/ɑːt/","phonetic_us":"/ɑːrt/","pos":"n.","meaning":"艺术；美术"},{"w":"ask","phonetic_uk":"/ɑːsk/","phonetic_us":"/æsk/","pos":"v.","meaning":"问；询问；要求"},{"w":"aunt","phonetic_uk":"/ɑːnt/","phonetic_us":"/ænt/","pos":"n.","meaning":"姑母；姨母；舅母"},{"w":"baby","phonetic_uk":"/ˈbeɪbi/","phonetic_us":"/ˈbeɪbi/","pos":"n.","meaning":"婴儿；宝贝"},{"w":"back","phonetic_uk":"/bæk/","phonetic_us":"/bæk/","pos":"n.; adv.","meaning":"背部；向后；回"},{"w":"bad","phonetic_uk":"/bæd/","phonetic_us":"/bæd/","pos":"adj.","meaning":"坏的；糟糕的"},{"w":"bag","phonetic_uk":"/bæɡ/","phonetic_us":"/bæɡ/","pos":"n.","meaning":"包；袋子"},{"w":"ball","phonetic_uk":"/bɔːl/","phonetic_us":"/bɔːl/","pos":"n.","meaning":"球"},{"w":"basketball","phonetic_uk":"/ˈbɑːskɪtbɔːl/","phonetic_us":"/ˈbæskɪtbɔːl/","pos":"n.","meaning":"篮球（运动）"},{"w":"be","phonetic_uk":"/biː; bɪ/","phonetic_us":"/biː; bɪ/","pos":"v.","meaning":"是；存在"},{"w":"beach","phonetic_uk":"/biːtʃ/","phonetic_us":"/biːtʃ/","pos":"n.","meaning":"海滩；沙滩"},{"w":"bear","phonetic_uk":"/beə(r)/","phonetic_us":"/ber/","pos":"n.","meaning":"熊"},{"w":"beautiful","phonetic_uk":"/ˈbjuːtɪfl/","phonetic_us":"/ˈbjuːtɪfl/","pos":"adj.","meaning":"美丽的；漂亮的"},{"w":"bed","phonetic_uk":"/bed/","phonetic_us":"/bed/","pos":"n.","meaning":"床"},{"w":"bee","phonetic_uk":"/biː/","phonetic_us":"/biː/","pos":"n.","meaning":"蜜蜂"},{"w":"before","phonetic_uk":"/bɪˈfɔː(r)/","phonetic_us":"/bɪˈfɔːr/","pos":"prep.; conj.","meaning":"在…之前"},{"w":"begin","phonetic_uk":"/bɪˈɡɪn/","phonetic_us":"/bɪˈɡɪn/","pos":"v.","meaning":"开始；着手"},{"w":"behind","phonetic_uk":"/bɪˈhaɪnd/","phonetic_us":"/bɪˈhaɪnd/","pos":"prep.","meaning":"在…后面"},{"w":"beside","phonetic_uk":"/bɪˈsaɪd/","phonetic_us":"/bɪˈsaɪd/","pos":"prep.","meaning":"在…旁边"},{"w":"best","phonetic_uk":"/best/","phonetic_us":"/best/","pos":"adj.; adv.","meaning":"最好的（地）"},{"w":"big","phonetic_uk":"/bɪɡ/","phonetic_us":"/bɪɡ/","pos":"adj.","meaning":"大的"},{"w":"bike","phonetic_uk":"/baɪk/","phonetic_us":"/baɪk/","pos":"n.","meaning":"自行车"},{"w":"bird","phonetic_uk":"/bɜːd/","phonetic_us":"/bɜːrd/","pos":"n.","meaning":"鸟"},{"w":"black","phonetic_uk":"/blæk/","phonetic_us":"/blæk/","pos":"adj.; n.","meaning":"黑色的；黑色"},{"w":"blackboard","phonetic_uk":"/ˈblækbɔːd/","phonetic_us":"/ˈblækbɔːrd/","pos":"n.","meaning":"黑板"},{"w":"blue","phonetic_uk":"/bluː/","phonetic_us":"/bluː/","pos":"adj.; n.","meaning":"蓝色的；蓝色"},{"w":"boat","phonetic_uk":"/bəʊt/","phonetic_us":"/boʊt/","pos":"n.","meaning":"小船；舟"},{"w":"body","phonetic_uk":"/ˈbɒdi/","phonetic_us":"/ˈbɑːdi/","pos":"n.","meaning":"身体"},{"w":"book","phonetic_uk":"/bʊk/","phonetic_us":"/bʊk/","pos":"n.; v.","meaning":"书；预订"},{"w":"box","phonetic_uk":"/bɒks/","phonetic_us":"/bɑːks/","pos":"n.; v.","meaning":"盒；箱；拳击"},{"w":"boy","phonetic_uk":"/bɔɪ/","phonetic_us":"/bɔɪ/","pos":"n.","meaning":"男孩"},{"w":"bread","phonetic_uk":"/bred/","phonetic_us":"/bred/","pos":"n.","meaning":"面包"},{"w":"breakfast","phonetic_uk":"/ˈbrekfəst/","phonetic_us":"/ˈbrekfəst/","pos":"n.","meaning":"早餐"},{"w":"brother","phonetic_uk":"/ˈbrʌðə(r)/","phonetic_us":"/ˈbrʌðər/","pos":"n.","meaning":"兄弟"},{"w":"brown","phonetic_uk":"/braʊn/","phonetic_us":"/braʊn/","pos":"adj.; n.","meaning":"棕色的；棕色"},{"w":"bus","phonetic_uk":"/bʌs/","phonetic_us":"/bʌs/","pos":"n.","meaning":"公共汽车"},{"w":"but","phonetic_uk":"/bʌt; bət/","phonetic_us":"/bʌt/","pos":"conj.","meaning":"但是；然而"},{"w":"buy","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"v.","meaning":"买；购买"},{"w":"by","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"prep.; adv.","meaning":"乘；通过；在…旁"},{"w":"cake","phonetic_uk":"/keɪk/","phonetic_us":"/keɪk/","pos":"n.","meaning":"蛋糕"},{"w":"call","phonetic_uk":"/kɔːl/","phonetic_us":"/kɔːl/","pos":"v.; n.","meaning":"呼叫；称呼；打电话"},{"w":"candle","phonetic_uk":"/ˈkændl/","phonetic_us":"/ˈkændl/","pos":"n.","meaning":"蜡烛"},{"w":"candy","phonetic_uk":"/ˈkændi/","phonetic_us":"/ˈkændi/","pos":"n.","meaning":"糖果"},{"w":"car","phonetic_uk":"/kɑː(r)/","phonetic_us":"/kɑːr/","pos":"n.","meaning":"汽车；轿车"},{"w":"card","phonetic_uk":"/kɑːd/","phonetic_us":"/kɑːrd/","pos":"n.","meaning":"卡片；纸牌"},{"w":"careful","phonetic_uk":"/ˈkeəfl/","phonetic_us":"/ˈkerfl/","pos":"adj.","meaning":"小心的；仔细的"},{"w":"cat","phonetic_uk":"/kæt/","phonetic_us":"/kæt/","pos":"n.","meaning":"猫"},{"w":"catch","phonetic_uk":"/kætʃ/","phonetic_us":"/kætʃ/","pos":"v.","meaning":"抓住；接住；赶上"},{"w":"chair","phonetic_uk":"/tʃeə(r)/","phonetic_us":"/tʃer/","pos":"n.","meaning":"椅子"},{"w":"chicken","phonetic_uk":"/ˈtʃɪkɪn/","phonetic_us":"/ˈtʃɪkɪn/","pos":"n.","meaning":"鸡；鸡肉"},{"w":"child","phonetic_uk":"/tʃaɪld/","phonetic_us":"/tʃaɪld/","pos":"n.","meaning":"儿童；小孩"},{"w":"China","phonetic_uk":"/ˈtʃaɪnə/","phonetic_us":"/ˈtʃaɪnə/","pos":"n.","meaning":"中国"},{"w":"chore","phonetic_uk":"/tʃɔː(r)/","phonetic_us":"/tʃɔːr/","pos":"n.","meaning":"家务；杂务"},{"w":"city","phonetic_uk":"/ˈsɪti/","phonetic_us":"/ˈsɪti/","pos":"n.","meaning":"城市"},{"w":"class","phonetic_uk":"/klɑːs/","phonetic_us":"/klæs/","pos":"n.","meaning":"班级；课；阶级"},{"w":"classroom","phonetic_uk":"/ˈklɑːsruːm/","phonetic_us":"/ˈklæsruːm/","pos":"n.","meaning":"教室"},{"w":"clean","phonetic_uk":"/kliːn/","phonetic_us":"/kliːn/","pos":"adj.; v.","meaning":"干净的；打扫"},{"w":"clever","phonetic_uk":"/ˈklevə(r)/","phonetic_us":"/ˈklevər/","pos":"adj.","meaning":"聪明的"},{"w":"clock","phonetic_uk":"/klɒk/","phonetic_us":"/klɑːk/","pos":"n.","meaning":"时钟"},{"w":"close","phonetic_uk":"/kləʊz/","phonetic_us":"/kloʊz/","pos":"v.; adj.","meaning":"关闭；近的"},{"w":"clothes","phonetic_uk":"/kləʊðz/","phonetic_us":"/kloʊðz/","pos":"n.","meaning":"衣服（复数）"},{"w":"cloudy","phonetic_uk":"/ˈklaʊdi/","phonetic_us":"/ˈklaʊdi/","pos":"adj.","meaning":"多云的"},{"w":"cold","phonetic_uk":"/kəʊld/","phonetic_us":"/koʊld/","pos":"adj.; n.","meaning":"寒冷的；感冒"},{"w":"come","phonetic_uk":"/kʌm/","phonetic_us":"/kʌm/","pos":"v.","meaning":"来；来到"},{"w":"cook","phonetic_uk":"/kʊk/","phonetic_us":"/kʊk/","pos":"v.; n.","meaning":"烹调；厨师"},{"w":"cool","phonetic_uk":"/kuːl/","phonetic_us":"/kuːl/","pos":"adj.","meaning":"凉爽的；酷的"},{"w":"cry","phonetic_uk":"/kraɪ/","phonetic_us":"/kraɪ/","pos":"v.; n.","meaning":"哭；喊叫"},{"w":"cut","phonetic_uk":"/kʌt/","phonetic_us":"/kʌt/","pos":"v.; n.","meaning":"切；割；伤口"},{"w":"cute","phonetic_uk":"/kjuːt/","phonetic_us":"/kjuːt/","pos":"adj.","meaning":"可爱的"}];
+
+</script>
+<script>
+/* Local player profiles for WORD POP.
+   Pure front-end, stored in localStorage on this device. Passwords are hashed
+   (not plaintext) but this is a lightweight local profile, not bank-grade
+   security. Cross-device online accounts/leaderboards arrive with the cloud
+   backend in a later step. */
+(function () {
+  "use strict";
+  const USERS_KEY = "wordpop_users_v1";
+  const CURRENT_KEY = "wordpop_current_v1";
+
+  function readUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function writeUsers(u) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(u));
+  }
+  // djb2 hash -> hex string (deterministic, no plaintext password stored)
+  function hash(s) {
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) {
+      h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    }
+    return "h" + h.toString(16);
+  }
+  function validNick(n) {
+    return typeof n === "string" && /^[A-Za-z0-9_\u4e00-\u9fa5]{2,14}$/.test(n);
+  }
+  function validPass(p) {
+    return typeof p === "string" && p.length >= 3 && p.length <= 30;
+  }
+
+  const Profile = {
+    register(nick, pass) {
+      nick = (nick || "").trim();
+      if (!validNick(nick)) return { ok: false, error: "Nickname must be 2-14 chars (letters, numbers, _ or Chinese)." };
+      if (!validPass(pass)) return { ok: false, error: "Password must be 3-30 characters." };
+      const users = readUsers();
+      if (users[nick]) return { ok: false, error: "That nickname is taken. Try another or log in." };
+      users[nick] = { passHash: hash(pass), created: Date.now() };
+      writeUsers(users);
+      localStorage.setItem(CURRENT_KEY, nick);
+      return { ok: true, nick: nick };
+    },
+    login(nick, pass) {
+      nick = (nick || "").trim();
+      const users = readUsers();
+      const u = users[nick];
+      if (!u) return { ok: false, error: "No such player. Register first." };
+      if (u.passHash !== hash(pass || "")) return { ok: false, error: "Wrong password." };
+      localStorage.setItem(CURRENT_KEY, nick);
+      return { ok: true, nick: nick };
+    },
+    logout() { localStorage.removeItem(CURRENT_KEY); },
+    current() { return localStorage.getItem(CURRENT_KEY) || null; },
+    count() { return Object.keys(readUsers()).length; }
+  };
+
+  window.Profile = Profile;
+})();
+
+</script>
+<script>
+/* Auth overlay wiring: tab switching and submit, backed by window.Profile. */
+(function () {
+  "use strict";
+  const authOverlay = document.getElementById("auth-overlay");
+  const tabLogin = document.getElementById("tab-login");
+  const tabRegister = document.getElementById("tab-register");
+  const nickEl = document.getElementById("auth-nick");
+  const passEl = document.getElementById("auth-pass");
+  const errEl = document.getElementById("auth-error");
+  const submitBtn = document.getElementById("auth-submit");
+  let mode = "login";
+
+  function showError(msg) {
+    if (msg) { errEl.textContent = msg; errEl.classList.remove("hidden"); }
+    else errEl.classList.add("hidden");
+  }
+  function setMode(m) {
+    mode = m;
+    tabLogin.classList.toggle("active", m === "login");
+    tabRegister.classList.toggle("active", m === "register");
+    submitBtn.textContent = m === "login" ? "LOG IN" : "REGISTER";
+    showError(null);
+  }
+  tabLogin.addEventListener("click", () => setMode("login"));
+  tabRegister.addEventListener("click", () => setMode("register"));
+
+  function submit() {
+    const fn = mode === "login" ? window.Profile.login : window.Profile.register;
+    const res = fn(nickEl.value, passEl.value);
+    if (!res.ok) { showError(res.error); return; }
+    showError(null);
+    authOverlay.classList.add("hidden");
+    document.dispatchEvent(new CustomEvent("wordpop:auth", { detail: { nick: res.nick } }));
+  }
+  submitBtn.addEventListener("click", submit);
+  passEl.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  nickEl.addEventListener("keydown", e => { if (e.key === "Enter") passEl.focus(); });
+
+  // Auto-skip auth if a player is already signed in on this device.
+  if (window.Profile && window.Profile.current()) {
+    authOverlay.classList.add("hidden");
+    document.dispatchEvent(new CustomEvent("wordpop:auth", { detail: { nick: window.Profile.current() } }));
+  }
+})();
+
+</script>
+<script>
+/* Teacher console: local password, word browsing/editing with overrides.
+   Edits are stored in localStorage and merged over the enriched data by the
+   game. Cloud sync (propagating edits to students) is a later step. */
+(function () {
+  "use strict";
+  const T_KEY = "wordpop_teacher_v1";
+  const EDITS_KEY = "wordpop_edits_v1";
+  const $ = id => document.getElementById(id);
+
+  const teacherOverlay = $("teacher-overlay");
+  const ENRICHED = window.ENRICHED || [];
+
+  function teacherHash() { try { return JSON.parse(localStorage.getItem(T_KEY)); } catch (e) { return null; } }
+  function djb2(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return "h" + h.toString(16); }
+  function loadEdits() { try { return JSON.parse(localStorage.getItem(EDITS_KEY)) || {}; } catch (e) { return {}; } }
+  function saveEdits(e) { localStorage.setItem(EDITS_KEY, JSON.stringify(e)); }
+  function infoFor(word) {
+    const key = word.toLowerCase();
+    const base = ENRICHED.find(x => x.w.toLowerCase() === key) ||
+      { word: word, phonetic_uk: "", phonetic_us: "", pos: "", meaning: "" };
+    return Object.assign({}, base, loadEdits()[key]);
+  }
+
+  // ---- entry / password ----
+  $("teacher-entry").addEventListener("click", () => {
+    $("auth-overlay").classList.add("hidden");
+    teacherOverlay.classList.remove("hidden");
+    $("teacher-login").classList.remove("hidden");
+    $("teacher-console").classList.add("hidden");
+    $("teacher-err").classList.add("hidden");
+  });
+  $("teacher-back").addEventListener("click", () => {
+    teacherOverlay.classList.add("hidden");
+    $("auth-overlay").classList.remove("hidden");
+  });
+  $("teacher-login-btn").addEventListener("click", () => {
+    const pw = $("teacher-pass").value;
+    if (!pw || pw.length < 3) { showTerr("Password must be at least 3 characters."); return; }
+    const existing = teacherHash();
+    if (!existing) { localStorage.setItem(T_KEY, JSON.stringify({ hash: djb2(pw), created: Date.now() })); }
+    else if (existing.hash !== djb2(pw)) { showTerr("Wrong teacher password."); return; }
+    openConsole();
+  });
+  function showTerr(m) { const e = $("teacher-err"); e.textContent = m; e.classList.remove("hidden"); }
+
+  function openConsole() {
+    $("teacher-login").classList.add("hidden");
+    $("teacher-console").classList.remove("hidden");
+    renderList("");
+  }
+  $("teacher-logout").addEventListener("click", () => {
+    teacherOverlay.classList.add("hidden");
+    $("auth-overlay").classList.remove("hidden");
+  });
+
+  // ---- tabs ----
+  teacherOverlay.querySelectorAll(".ttab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      teacherOverlay.querySelectorAll(".ttab").forEach(t => t.classList.toggle("active", t === tab));
+      const name = tab.dataset.tab;
+      teacherOverlay.querySelectorAll(".tpane").forEach(p =>
+        p.classList.toggle("hidden", p.dataset.pane !== name));
+    });
+  });
+
+  // ---- word list + search ----
+  const listEl = $("t-wordlist");
+  function renderList(q) {
+    q = (q || "").trim().toLowerCase();
+    listEl.innerHTML = "";
+    const matches = ENRICHED.filter(e => !q || e.w.toLowerCase().includes(q)).slice(0, 60);
+    if (!matches.length) { listEl.innerHTML = '<div class="t-empty">No matching word.</div>'; return; }
+    matches.forEach(e => {
+      const b = document.createElement("button");
+      b.className = "t-item"; b.textContent = e.w;
+      b.addEventListener("click", () => openEdit(e.w));
+      listEl.appendChild(b);
+    });
+  }
+  $("t-search").addEventListener("input", e => renderList(e.target.value));
+
+  // ---- edit form ----
+  let editing = null;
+  function openEdit(word) {
+    editing = word.toLowerCase();
+    const info = infoFor(word);
+    $("t-edit-word").textContent = word;
+    $("t-uk").value = info.phonetic_uk || "";
+    $("t-us").value = info.phonetic_us || "";
+    $("t-pos").value = info.pos || "";
+    $("t-meaning").value = info.meaning || "";
+    $("t-edit").classList.remove("hidden");
+  }
+  $("t-cancel").addEventListener("click", () => $("t-edit").classList.add("hidden"));
+  $("t-save").addEventListener("click", () => {
+    if (!editing) return;
+    const edits = loadEdits();
+    edits[editing] = {
+      phonetic_uk: $("t-uk").value.trim(),
+      phonetic_us: $("t-us").value.trim(),
+      pos: $("t-pos").value.trim(),
+      meaning: $("t-meaning").value.trim()
+    };
+    saveEdits(edits);
+    $("t-edit").classList.add("hidden");
+  });
+
+  // Expose merged info lookup for the game engine.
+  window.TeacherEdits = {
+    get: word => infoFor(word),
+    all: loadEdits
+  };
+})();
 
 </script>
 <script>
@@ -242,6 +619,8 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     ovSpeak: document.getElementById("ov-speak"),
     studyProgress: document.getElementById("study-progress"),
     ovBack: document.getElementById("ov-back"),
+    timer: document.getElementById("hud-timer"),
+    par: document.getElementById("hud-par"),
   };
 
   // ---------- sound (WebAudio, no assets) ----------
@@ -281,6 +660,13 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   const PURE_RE = /^[A-Za-z]+$/;
   const INFO = {};
   ENRICHED.forEach(e => { INFO[e.w.toLowerCase()] = e; });
+  // Apply teacher local overrides (phonetics/pos/meaning) if present.
+  if (window.TeacherEdits) {
+    const ed = window.TeacherEdits.all();
+    Object.keys(ed).forEach(k => {
+      INFO[k] = Object.assign({}, INFO[k] || { w: k }, ed[k]);
+    });
+  }
 
   // ---------- mistake book (localStorage) ----------
   const LS_WRONG = "wordpop_wrong_v1";
@@ -332,6 +718,48 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   // ---------- state ----------
   let levelIndex = 0, totalScore = 0, phase = "spell", wrongCount = 0;
   let targets = [], grid = [], picked = [], busy = false;
+  let levelStartAt = 0, timerId = null, elapsed = 0, streak = 0, bestStreak = 0;
+  const ACH_KEY = "wordpop_ach_v1";
+  function loadAch() {
+    try { return JSON.parse(localStorage.getItem(ACH_KEY)) || { unlocked: {}, stats: { bestStreak: 0, perfect: 0, fast: 0 } }; }
+    catch (e) { return { unlocked: {}, stats: { bestStreak: 0, perfect: 0, fast: 0 } }; }
+  }
+  function saveAch(a) { try { localStorage.setItem(ACH_KEY, JSON.stringify(a)); } catch (e) { /* ignore */ } }
+  const ACH_DEFS = [
+    { id: "perfect1", name: "Flawless", desc: "Clear a level with no mistakes" },
+    { id: "speedster", name: "Speedster", desc: "Beat the par time on a level" },
+    { id: "streak30", name: "On Fire", desc: "Reach a 30-correct streak" },
+    { id: "perfect5", name: "Perfectionist", desc: "Five flawless levels" }
+  ];
+  function unlockAch(id) {
+    const a = loadAch();
+    if (a.unlocked[id]) return null;
+    a.unlocked[id] = Date.now(); saveAch(a);
+    return ACH_DEFS.find(x => x.id === id);
+  }
+  function bumpStreak() {
+    streak++; if (streak > bestStreak) bestStreak = streak;
+    if (bestStreak >= 30) unlockAch("streak30");
+    const a = loadAch(); a.stats.bestStreak = Math.max(a.stats.bestStreak, bestStreak); saveAch(a);
+  }
+  function breakStreak() { streak = 0; }
+  function fmtTime(s) {
+    s = Math.max(0, Math.floor(s));
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+  function parSeconds() { return targets.length * 15; }
+  function startTimer() {
+    levelStartAt = Date.now(); elapsed = 0;
+    stopTimer();
+    timerId = setInterval(() => {
+      elapsed = (Date.now() - levelStartAt) / 1000;
+      el.timer.firstChild.textContent = "TIME " + fmtTime(elapsed);
+    }, 250);
+  }
+  function stopTimer() {
+    if (levelStartAt) elapsed = (Date.now() - levelStartAt) / 1000;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
   let selEn = null, selZh = null, matchBusy = false;
 
   function randomLetter() {
@@ -433,6 +861,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     target.done = true;
     totalScore += target.word.length * 15;
     clearWrong(target.word); // spelled correctly -> remove from mistake book
+    bumpStreak();
     picked = []; updateTray();
     collapse(); renderFall();
     await sleep(280);
@@ -454,7 +883,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     const target = targets.find(t => !t.done && t.word.toLowerCase() === word.toLowerCase());
     if (target) { popMatching(target); return; }
     if (word.length >= 2 && !isPrefix(word)) {
-      wrongCount++; addWrong(word);
+      wrongCount++; addWrong(word); breakStreak();
       const tile = boardEl.querySelector("[data-r='" + r + "'][data-c='" + c + "']");
       if (tile) tile.classList.add("shake");
       sndBad();
@@ -525,7 +954,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
       matchBusy = true;
       if (a.dataset.key === b.dataset.key) {
         const t = targets.find(x => x.word.toLowerCase() === a.dataset.key);
-        t.matched = true; totalScore += 20; clearWrong(t.word);
+        t.matched = true; totalScore += 20; clearWrong(t.word); bumpStreak();
         a.classList.add("gone"); b.classList.add("gone"); sndPop();
         await sleep(220);
         a.classList.remove("sel"); b.classList.remove("sel");
@@ -533,7 +962,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
         renderTargets(); updateHud();
         if (targets.every(x => x.matched)) winLevel();
       } else {
-        wrongCount++; addWrong(a.dataset.key);
+        wrongCount++; addWrong(a.dataset.key); breakStreak();
         a.classList.add("shake"); b.classList.add("shake"); sndBad();
         await sleep(400);
         a.classList.remove("shake", "sel"); b.classList.remove("shake", "sel");
@@ -571,6 +1000,9 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
 
   function startLevel(i) {
     levelIndex = i; phase = "spell"; wrongCount = 0;
+    // Age-based theme: levels 1-5 (primary) use the playful junior look;
+    // level 6+ switches to a calmer, professional senior look.
+    document.body.dataset.theme = LEVELS[i].level <= 5 ? "junior" : "senior";
     selEn = null; selZh = null;
     targets = chooseTargets(LEVELS[i], targetCount(i));
     picked = []; busy = false;
@@ -578,7 +1010,14 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     trayWrap.classList.remove("hidden");
     matchEl.classList.add("hidden");
     el.targetsTitle.textContent = "WORDS TO SPELL";
+    const isSenior = LEVELS[i].level > 5;
+    stopTimer();
+    el.timer.classList.toggle("hidden", !isSenior);
+    el.par.textContent = "/ PAR " + fmtTime(targetCount(i) * 15);
+    el.timer.firstChild.textContent = "TIME 00:00";
+    streak = 0; bestStreak = 0;
     buildBoard(); render(); renderTargets(); updateTray(); updateHud();
+    startTimer(); // timing starts now, so study/memorisation time is included
     beginStudy();
   }
 
@@ -589,14 +1028,28 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   }
 
   function winLevel() {
-    sndWin();
+    sndWin(); stopTimer();
     const star = "★".repeat(stars()) + "☆".repeat(3 - stars());
+    const newAch = [];
+    if (wrongCount === 0) {
+      let a = unlockAch("perfect1"); if (a) newAch.push(a);
+      const all = loadAch(); all.stats.perfect = (all.stats.perfect || 0) + 1; saveAch(all);
+      if (all.stats.perfect >= 5) { let b = unlockAch("perfect5"); if (b) newAch.push(b); }
+    }
+    if (elapsed <= parSeconds()) {
+      let a = unlockAch("speedster"); if (a) newAch.push(a);
+      const all = loadAch(); all.stats.fast = (all.stats.fast || 0) + 1; saveAch(all);
+    }
+    if (bestStreak >= 30) { let a = unlockAch("streak30"); if (a) newAch.push(a); }
+    const stats = "Time " + fmtTime(elapsed) + " / PAR " + fmtTime(parSeconds()) +
+      "  Best streak " + bestStreak + "  Mistakes " + wrongCount;
+    const achText = newAch.length ? "  Achievement unlocked: " + newAch.map(x => x.name).join(", ") : "";
     if (levelIndex >= LEVELS.length - 1) {
-      showOverlay("ALL CLEAR! " + star, "You finished every grade. Total score: " + totalScore +
-        "  Mistakes this level: " + wrongCount, "PLAY AGAIN", () => { totalScore = 0; startLevel(0); });
+      showOverlay("ALL CLEAR! " + star, stats + achText + "  Total score: " + totalScore,
+        "PLAY AGAIN", () => { totalScore = 0; startLevel(0); });
     } else {
-      showOverlay("LEVEL CLEAR  " + star, "Mistakes: " + wrongCount +
-        "  Next: " + LEVELS[levelIndex + 1].grade, "NEXT", () => startLevel(levelIndex + 1));
+      showOverlay("LEVEL CLEAR  " + star, stats + achText + "  Next: " + LEVELS[levelIndex + 1].grade,
+        "NEXT", () => startLevel(levelIndex + 1));
     }
   }
 
@@ -627,8 +1080,14 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   window.__popStart = startLevel;
   window.__popTargets = () => targets;
 
-  showOverlay("WORD POP", "First spell each word, then match it to its Chinese meaning. Wrong words go into your mistake book and come back for review.",
-    "START", () => { totalScore = 0; startLevel(0); });
+  function boot() {
+    const nick = window.Profile && window.Profile.current();
+    showOverlay("WORD POP" + (nick ? " — " + nick : ""),
+      "First spell each word, then match it to its Chinese meaning. Wrong words go into your mistake book and come back for review.",
+      "START", () => { totalScore = 0; startLevel(0); });
+  }
+  // Wait for local auth; auth.js auto-dispatches when already signed in.
+  document.addEventListener("wordpop:auth", boot, { once: true });
 })();
 
 </script>
