@@ -197,8 +197,8 @@ window.GAME_DATA={"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","fo
     let guard = 0;
     while (picked.length < TARGET_COUNT && guard++ < 6000) {
       const o = pool[Math.floor(Math.random() * pool.length)];
-      const w = o.w.toLowerCase();
-      if (!used.has(w)) { used.add(w); picked.push({ word: w, done: false }); }
+      const key = o.w.toLowerCase(); // lowercase only for de-duplication
+      if (!used.has(key)) { used.add(key); picked.push({ word: o.w, done: false }); }
     }
     return picked;
   }
