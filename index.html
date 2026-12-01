@@ -1050,6 +1050,29 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 .mk-left { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .mk-pho { font-size: 11px; color: #7dd3fc; font-family: "Segoe UI", Arial, sans-serif; }
 
+/* Prevent long English words from overflowing chips, tray, or study card */
+.target-list { flex-wrap: wrap; }
+.target-list .chip {
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  text-align: center;
+}
+.ov-word {
+  max-width: 100%;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-size: clamp(20px, 6vw, 30px);
+}
+#tray-word {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: clamp(16px, 4.5vw, 22px);
+}
+
 </style>
 </head>
 <body>
@@ -4225,7 +4248,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
 </script>
 <script>
 (function(){
-  window.__APP_VER__ = "1796102880865";
+  window.__APP_VER__ = "1796102935675";
   if (location.protocol.startsWith("http")) {
     fetch(location.pathname + "?_chk=" + Date.now(), { cache: "no-store" })
       .then(r => r.text())
