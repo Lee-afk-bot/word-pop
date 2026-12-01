@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>WORD POP — Spell & Match</title>
 <style>
@@ -4208,6 +4211,21 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
   window.__popMenu = showMainMenu;
 })();
 
+</script>
+<script>
+(function(){
+  window.__APP_VER__ = "1796102762610";
+  if (location.protocol.startsWith("http")) {
+    fetch(location.pathname + "?_chk=" + Date.now(), { cache: "no-store" })
+      .then(r => r.text())
+      .then(txt => {
+        var m = txt.match(/window\.__APP_VER__\s*=\s*"(\d+)"/);
+        if (m && m[1] !== window.__APP_VER__) {
+          location.replace(location.pathname + "?u=" + m[1]);
+        }
+      }).catch(function(){});
+  }
+})();
 </script>
 </body>
 </html>
