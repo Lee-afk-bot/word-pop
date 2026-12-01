@@ -1473,14 +1473,43 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     return shuffle(tiles); // 36 * 4 = 144 tiles
   }
 
-  // ---- Grammar & Mahjong hand checkers ----
+  // ---- Strict Subject-Verb Agreement & Grammar checkers ----
+  const SINGULAR_3RD = new Set([
+    "He", "She", "My dog", "Tom", "The cat",
+    "My friend", "The boy", "Everyone",
+    "The book", "Technology", "It", "Culture", "Society"
+  ]);
+  const VERB_3RD_ONLY = new Set([
+    "likes", "has", "goes", "has lived",
+    "inspires", "is changing", "protects", "requires", "improves", "creates", "values"
+  ]);
+  const VERB_NON3RD_ONLY = new Set([
+    "like", "have", "go", "eat", "love", "look forward to"
+  ]);
+
+  function isValidSV(sWord, vWord) {
+    const is3rd = SINGULAR_3RD.has(sWord);
+    if (is3rd && VERB_NON3RD_ONLY.has(vWord)) return false;
+    if (!is3rd && VERB_3RD_ONLY.has(vWord)) return false;
+    return true;
+  }
+
   function findGrammarChow(hand, discardTile) {
-    // A grammar chow is a 3-tile sentence core: Subject(s) + Verb(v) + Object(o)
-    const need = ["s", "v", "o"].filter(s => s !== discardTile.c);
-    if (need.length !== 2) return null; // only s/v/o form core S-V-O chow
-    const t1 = hand.find(x => x.c === need[0]);
-    const t2 = hand.find(x => x.c === need[1]);
-    if (t1 && t2) return [t1, t2];
+    // A grammar chow is a 3-tile sentence core: Subject(s) + Verb(v) + Object(o) with strict S-V agreement
+    if (!["s", "v", "o"].includes(discardTile.c)) return null;
+    const pool = hand.concat([discardTile]);
+    const ss = discardTile.c === "s" ? [discardTile] : hand.filter(x => x.c === "s");
+    const vs = discardTile.c === "v" ? [discardTile] : hand.filter(x => x.c === "v");
+    const os = discardTile.c === "o" ? [discardTile] : hand.filter(x => x.c === "o");
+    for (const s of ss) {
+      for (const v of vs) {
+        if (!isValidSV(s.t, v.t)) continue;
+        if (os.length) {
+          const trio = [s, v, os[0]];
+          return trio.filter(x => x.uid !== discardTile.uid);
+        }
+      }
+    }
     return null;
   }
 
@@ -1552,16 +1581,21 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       const sub = decomposeSets(rest);
       if (sub !== null) return [same.slice(0, 3)].concat(sub);
     }
-    // Option 2: S + V + O grammar sequence
+    // Option 2: S + V + O grammar sequence with strict Subject-Verb agreement
     if (first.c === "s" || first.c === "v" || first.c === "o") {
-      const need = ["s", "v", "o"].filter(s => s !== first.c);
-      const t1 = tiles.find(x => x.c === need[0]);
-      const t2 = tiles.find(x => x.c === need[1]);
-      if (t1 && t2) {
-        const drop = new Set([first.uid, t1.uid, t2.uid]);
-        const rest = tiles.filter(x => !drop.has(x.uid));
-        const sub = decomposeSets(rest);
-        if (sub !== null) return [[first, t1, t2]].concat(sub);
+      const ss = first.c === "s" ? [first] : tiles.filter(x => x.c === "s" && x.uid !== first.uid);
+      const vs = first.c === "v" ? [first] : tiles.filter(x => x.c === "v" && x.uid !== first.uid);
+      const os = first.c === "o" ? [first] : tiles.filter(x => x.c === "o" && x.uid !== first.uid);
+      for (const s of ss) {
+        for (const v of vs) {
+          if (!isValidSV(s.t, v.t)) continue;
+          if (!os.length) continue;
+          const o = os[0];
+          const drop = new Set([s.uid, v.uid, o.uid]);
+          const rest = tiles.filter(x => !drop.has(x.uid));
+          const sub = decomposeSets(rest);
+          if (sub !== null) return [[s, v, o]].concat(sub);
+        }
       }
     }
     return null;
