@@ -715,6 +715,11 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 }
 .mj-act.kong { background: linear-gradient(180deg, #a855f7, #6b21a8); }
 
+.mj-rules-card { text-align: left; max-width: 460px; }
+.mj-rules-card h3 { color: #ffd166; text-align: center; margin: 0 0 10px; }
+.mj-rules-card ul { margin: 0 0 14px; padding-left: 18px; color: #f1f5f9; font-size: 13px; line-height: 1.6; }
+.mj-rules-card li { margin-bottom: 6px; }
+
 </style>
 </head>
 <body>
@@ -892,6 +897,7 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
       <div class="mj-title-badge">
         <span id="mj-stage-lbl">小学外研 · 第 1 局</span>
         <button id="mj-stage-switch" class="mj-switch-btn">切换学段</button>
+        <button id="mj-rules-btn" class="mj-switch-btn">📖 规则</button>
       </div>
       <div class="mj-score-box">金豆 <b id="mj-score">1000</b></div>
     </div>
@@ -942,6 +948,21 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
         <div id="mj-hu-sent" class="mj-hu-sent"></div>
         <div id="mj-hu-zh" class="mj-hu-zh"></div>
         <button id="mj-hu-next" class="mj-act hu mj-next-btn">下一局</button>
+      </div>
+    </div>
+
+    <div id="mj-rules-modal" class="mj-hu-banner hidden">
+      <div class="mj-hu-card mj-rules-card">
+        <h3>🀄 英文麻将完整规则</h3>
+        <ul>
+          <li><b>144 张标准牌库</b>：按南宁课本分学段，含 🟦主语、🟥谓语、🟩宾表、🟨状语 四大花色（36 种词牌 × 4 张 = 144 张）。</li>
+          <li><b>4 人对局</b>：你（南家）与 3 位 AI（东·小明 / 北·豆包 / 西·丽丽）轮流摸牌、出牌；开局各发 13 张，庄家 14 张。</li>
+          <li><b>吃（语法顺子）</b>：仅限<b>上家（西家）</b>打出的牌，若能与你手中 2 张牌组成「<b>🟦主 + 🟥谓 + 🟩宾</b>」核心句型，即可点<b>「吃！」</b>并朗读短语。</li>
+          <li><b>碰（刻子）</b>：任意一家打出你手中有 2 张相同的词牌，即可点<b>「碰！」</b>凑成 3 张。</li>
+          <li><b>杠（明杠 / 暗杠）</b>：凑齐 4 张相同词牌可点<b>「杠！」</b>，立获牌墙补摸 1 张并加 <b>+2 番</b>。</li>
+          <li><b>胡（自摸 / 点炮吃胡）</b>：手牌 + 副露凑齐 <b>4 组面子（三同词 或 主+谓+宾）+ 1 对将牌</b>，且至少包含 1 组完整英文主谓宾句子，即可点<b>「胡！」</b>算番赢金豆！</li>
+        </ul>
+        <button id="mj-rules-close" class="mj-act hu mj-next-btn">我知道了</button>
       </div>
     </div>
   </div>
@@ -1844,6 +1865,10 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       roundNum++;
       startRound();
     });
+
+    const rBtn = $("mj-rules-btn"), rModal = $("mj-rules-modal"), rClose = $("mj-rules-close");
+    if (rBtn && rModal) rBtn.addEventListener("click", () => rModal.classList.remove("hidden"));
+    if (rClose && rModal) rClose.addEventListener("click", () => rModal.classList.add("hidden"));
   }
 
   document.addEventListener("DOMContentLoaded", bindEvents);
