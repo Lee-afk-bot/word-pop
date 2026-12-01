@@ -820,6 +820,13 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 }
 .mj-rules-bar b { color: #ffd166; }
 
+.mj-grammar-tip {
+  margin-top: 3px;
+  color: #6ee7b7;
+  font-weight: 800;
+  font-size: 12px;
+}
+
 </style>
 </head>
 <body>
@@ -1003,7 +1010,8 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
     </div>
 
     <div class="mj-rules-bar">
-      <b>规则：</b>144张牌 · <b>吃</b>(上家 🟦主+🟥谓+🟩宾 且主谓一致) · <b>碰</b>(3张同词) · <b>杠</b>(4张同词+补摸+2番) · <b>胡</b>(4组面子+1对将牌且含主谓宾)
+      <div><b>规则：</b>144张牌 · <b>吃</b>(上家 🟦主+🟥谓+🟩宾 且主谓一致) · <b>碰</b>(3张同词) · <b>杠</b>(4张同词+补摸+2番) · <b>胡</b>(4组面子+1对将牌且含主谓宾)</div>
+      <div id="mj-grammar-tip" class="mj-grammar-tip">🎯 本局语法：一般现在时</div>
     </div>
 
     <!-- North Seat (Top) -->
@@ -1843,9 +1851,30 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     return b;
   }
 
+  const STAGE_GRAMMARS = {
+    primary: [
+      "一般现在时：I / You / We / They + 动词原形（如 I like apples）",
+      "第三人称单数：He / She / My dog / Tom + 动词-s/-es（如 She goes to school）",
+      "情态动词 can：主语 + can play + 球类/游戏（如 Tom can play football）"
+    ],
+    junior: [
+      "一般过去时：主语 + 动词过去式 + yesterday / last week（如 We visited the museum）",
+      "现在完成时：He / She + has lived + for 5 years / already",
+      "一般将来时与状语：主语 + will visit + 地点 + soon（如 Students will visit the park）"
+    ],
+    senior: [
+      "主谓一致与高级动词：Scientists/We + 动词原形；Technology/The book + 三单动词",
+      "核心固定搭配：We / Students + look forward to + 名词/动名词",
+      "进行时与高分副词：Technology + is changing + the world + rapidly"
+    ]
+  };
+
   function render() {
     const stageNames = { primary: "小学外研", junior: "初中外研", senior: "高中人教" };
     $("mj-stage-lbl").textContent = stageNames[stageId] + " · 第 " + roundNum + " 局";
+    const gList = STAGE_GRAMMARS[stageId] || STAGE_GRAMMARS.primary;
+    const gEl = $("mj-grammar-tip");
+    if (gEl) gEl.textContent = "🎯 本局语法：" + gList[(roundNum - 1) % gList.length];
     $("mj-score").textContent = score;
     $("mj-wall-cnt").textContent = wall.length;
 
