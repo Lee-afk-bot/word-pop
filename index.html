@@ -808,6 +808,18 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 }
 .mj-tile.drawn-gap { margin-left: 14px; }
 
+.mj-rules-bar {
+  background: rgba(7, 36, 24, 0.82);
+  border: 1px solid rgba(244, 207, 109, 0.4);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #fef3c7;
+  text-align: center;
+}
+.mj-rules-bar b { color: #ffd166; }
+
 </style>
 </head>
 <body>
@@ -988,6 +1000,10 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
         <button id="mj-rules-btn" class="mj-switch-btn">📖 规则</button>
       </div>
       <div class="mj-score-box">金豆 <b id="mj-score">1000</b></div>
+    </div>
+
+    <div class="mj-rules-bar">
+      <b>规则：</b>144张牌 · <b>吃</b>(上家 🟦主+🟥谓+🟩宾 且主谓一致) · <b>碰</b>(3张同词) · <b>杠</b>(4张同词+补摸+2番) · <b>胡</b>(4组面子+1对将牌且含主谓宾)
     </div>
 
     <!-- North Seat (Top) -->
