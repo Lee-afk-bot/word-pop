@@ -976,6 +976,74 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
   .mj-act { padding: 6px 14px; font-size: 13px; }
 }
 
+/* ================= Main Menu Premium Visual Polish ================= */
+#overlay {
+  background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+              radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.22), transparent 45%),
+              rgba(7, 13, 28, 0.88);
+  backdrop-filter: blur(10px);
+}
+#overlay .panel {
+  background: linear-gradient(160deg, rgba(22, 33, 62, 0.94), rgba(11, 18, 36, 0.96));
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  border-radius: 22px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 20px 18px 18px;
+}
+#ov-title {
+  background: linear-gradient(90deg, #ffd166, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+  text-shadow: none;
+}
+#ov-text {
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.player-bar {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 5px 12px;
+  margin-bottom: 10px;
+}
+.level-picker {
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+#ov-btn {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  border: 1.5px solid rgba(186, 230, 253, 0.6);
+  border-radius: 12px;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+}
+.mode-grid .btn {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.mode-grid .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.mistake-entry-btn {
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.1);
+  color: #fecaca;
+  font-weight: 700;
+}
+
 </style>
 </head>
 <body>
