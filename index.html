@@ -827,6 +827,55 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
   font-size: 12px;
 }
 
+/* Mahjong big callout stamp & Mistake Book */
+.mj-stamp {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  padding: 12px 28px;
+  border-radius: 16px;
+  background: radial-gradient(circle, #ef4444, #991b1b);
+  border: 3px solid #fde047;
+  color: #fef08a;
+  font-size: 40px;
+  font-weight: 900;
+  pointer-events: none;
+  box-shadow: 0 0 36px rgba(253, 224, 71, 0.75);
+}
+@keyframes stampPop {
+  0% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+  35% { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+}
+.mj-stamp.pop { animation: stampPop 0.28s ease-out forwards; }
+.mistake-entry-btn { width: 100%; margin-top: 6px; }
+.mistake-list {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.mistake-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mk-w { font-weight: 800; color: #ffd166; }
+.mk-m { opacity: 0.85; font-size: 12px; text-align: right; }
+
 </style>
 </head>
 <body>
@@ -993,7 +1042,20 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
       <button id="ov-btn" class="btn">START</button>
     </div>
     <button id="menu-mahjong" class="btn mj-entry-btn">🀄 英文麻将（语法吃胡模式）</button>
+    <button id="menu-mistakes" class="btn btn-ghost mistake-entry-btn">📕 错题本 (<span id="mistake-count">0</span>)</button>
     <button id="menu-teacher" class="link-btn">Teacher</button>
+  </div>
+</div>
+
+<div id="mistake-overlay" class="overlay hidden">
+  <div class="panel mistake-panel">
+    <h1>📕 错题本</h1>
+    <p class="auth-note">点击单词可听发音，开始错词清零后拼对即自动移出错题本。</p>
+    <div id="mistake-list" class="mistake-list"></div>
+    <div class="btn-row">
+      <button id="mistake-practice" class="btn">开始错词清零</button>
+      <button id="mistake-close" class="btn btn-ghost">返回</button>
+    </div>
   </div>
 </div>
 
@@ -1062,6 +1124,8 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
       <div id="mj-player-melds" class="mj-player-melds"></div>
       <div id="mj-hand" class="mj-hand"></div>
     </div>
+
+    <div id="mj-stamp" class="mj-stamp hidden">碰！</div>
 
     <div id="mj-hu-banner" class="mj-hu-banner hidden">
       <div class="mj-hu-card">
@@ -1549,6 +1613,49 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     h.sort((a, b) => (SUIT_ORDER[a.c] - SUIT_ORDER[b.c]) || a.t.localeCompare(b.t));
   }
 
+  let mjCtx = null;
+  function mjTone(freq, dur, type, vol) {
+    try {
+      mjCtx = mjCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = mjCtx.createOscillator(), g = mjCtx.createGain();
+      o.type = type || "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.14, mjCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, mjCtx.currentTime + dur);
+      o.connect(g); g.connect(mjCtx.destination);
+      o.start(); o.stop(mjCtx.currentTime + dur);
+    } catch (e) { /* ignore */ }
+  }
+  const sndTile = () => { mjTone(260, 0.05, "triangle", 0.18); setTimeout(() => mjTone(140, 0.04, "sine", 0.12), 25); };
+  const sndClaim = () => { mjTone(523, 0.09, "triangle", 0.16); setTimeout(() => mjTone(784, 0.14, "triangle", 0.18), 75); };
+  const sndHu = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => mjTone(f, 0.18, "triangle", 0.18), i * 110));
+
+  function flashStamp(text) {
+    const el = $("mj-stamp");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove("hidden", "pop");
+    void el.offsetWidth;
+    el.classList.add("pop");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add("hidden"), 850);
+  }
+
+  function findWaitingWords() {
+    if (hands[0].length % 3 !== 1) return [];
+    const d = DECKS[stageId] || DECKS.primary;
+    const waits = [];
+    for (const suit of ["s", "v", "o", "a"]) {
+      for (const word of d[suit]) {
+        const fake = { uid: -1, t: word, c: suit };
+        if (checkCanHu(hands[0], melds[0], fake).ok) {
+          waits.push(word);
+          if (waits.length >= 4) return waits;
+        }
+      }
+    }
+    return waits;
+  }
+
   function speak(text) {
     if (!text) return;
     const accent = localStorage.getItem("wordpop_accent_v1") === "uk" ? "uk" : "us";
@@ -1806,6 +1913,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     const out = h.splice(idx, 1)[0];
     sortHand(h);
     river.push({ tile: out, fromSeat: seat });
+    sndTile();
     speak(out.t);
     onTileDiscarded(out, seat);
   }
@@ -1840,6 +1948,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     $("mj-hu-sent").textContent = huInfo.sentence;
     $("mj-hu-zh").textContent = winnerSeat === 0 ? ("赢得 +" + gain + " 金豆！语法组合完美！") : "被对手抢先胡牌啦，再来一局！";
     $("mj-hu-banner").classList.remove("hidden");
+    sndHu();
     speak(huInfo.sentence);
     render();
   }
@@ -1977,6 +2086,15 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       el.className = "mj-toast ok";
       el.classList.remove("hidden");
       clearTimeout(el._t);
+    } else if (phase !== "over") {
+      const waits = findWaitingWords();
+      if (waits.length) {
+        const el = $("mj-toast");
+        el.textContent = "✨ 听牌中！摸到或吃到「" + waits.join(" / ") + "」即可胡牌！";
+        el.className = "mj-toast ok";
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+      }
     }
   }
 
@@ -1984,6 +2102,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     hands[0] = hands[0].filter(x => x.uid !== tile.uid);
     sortHand(hands[0]);
     selectedUid = null;
+    sndTile();
     river.push({ tile, fromSeat: 0 });
     onTileDiscarded(tile, 0);
   }
@@ -2016,6 +2135,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       pendingDiscard = null;
       turn = 0; phase = "player_discard";
       const phrase = set.map(x => x.t).join(" ");
+      sndClaim(); flashStamp("吃！");
       speak(phrase);
       showToast("吃！组成语法短语：" + phrase, false);
       render();
@@ -2031,6 +2151,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       river.pop();
       pendingDiscard = null;
       turn = 0; phase = "player_discard";
+      sndClaim(); flashStamp("碰！");
       speak(same[0].t);
       showToast("碰！" + same[0].t + " ×3，请打出一张牌", false);
       render();
@@ -2045,6 +2166,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
         melds[0].push({ type: "kong", tiles: same.concat([pendingDiscard.tile]) });
         river.pop();
         pendingDiscard = null;
+        sndClaim(); flashStamp("杠！");
         showToast("明杠！" + same[0].t + " ×4，补摸一张牌！", false);
         doDraw(0);
       } else if (phase === "player_discard") {
@@ -2054,6 +2176,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
         const drop = new Set(same.map(x => x.uid));
         hands[0] = hands[0].filter(x => !drop.has(x.uid));
         melds[0].push({ type: "kong", tiles: same });
+        sndClaim(); flashStamp("暗杠！");
         showToast("暗杠！" + w + " ×4，补摸一张牌！", false);
         doDraw(0);
       }
@@ -2901,6 +3024,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     }
     renderPicker();
     updatePlayerBar(true);
+    updateMistakeCount();
     el.levelPicker.classList.remove("hidden");
     el.ovTitle.textContent = "WORD POP";
     el.ovText.textContent = "按南宁市最新版课本分单元闯关（严格不超纲），全程英/美音语音播报。";
@@ -2987,6 +3111,53 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
         }
       }
     }
+  });
+
+  function updateMistakeCount() {
+    const cntEl = document.getElementById("mistake-count");
+    if (cntEl) cntEl.textContent = Object.keys(loadWrong()).length;
+  }
+
+  function openMistakeBook() {
+    const ov = document.getElementById("mistake-overlay");
+    const listEl = document.getElementById("mistake-list");
+    const pracBtn = document.getElementById("mistake-practice");
+    if (!ov || !listEl) return;
+    el.overlay.classList.add("hidden");
+    ov.classList.remove("hidden");
+    const keys = Object.keys(loadWrong());
+    listEl.innerHTML = "";
+    if (!keys.length) {
+      listEl.innerHTML = '<div class="t-empty">太棒了！目前没有错词，继续保持！</div>';
+      if (pracBtn) pracBtn.classList.add("hidden");
+      return;
+    }
+    if (pracBtn) pracBtn.classList.remove("hidden");
+    keys.forEach(k => {
+      const info = INFO[k] || fallbackInfo(k);
+      const row = document.createElement("button");
+      row.className = "mistake-row";
+      row.innerHTML = '<span class="mk-w">' + (info.w || k) + ' 🔊</span><span class="mk-m">' + (info.meaning || "") + '</span>';
+      row.addEventListener("click", () => speak(info.w || k));
+      listEl.appendChild(row);
+    });
+  }
+
+  const mkBtn = document.getElementById("menu-mistakes");
+  if (mkBtn) mkBtn.addEventListener("click", openMistakeBook);
+  const mkClose = document.getElementById("mistake-close");
+  if (mkClose) mkClose.addEventListener("click", () => {
+    document.getElementById("mistake-overlay").classList.add("hidden");
+    showMainMenu();
+  });
+  const mkPrac = document.getElementById("mistake-practice");
+  if (mkPrac) mkPrac.addEventListener("click", () => {
+    const keys = Object.keys(loadWrong());
+    if (!keys.length) return;
+    document.getElementById("mistake-overlay").classList.add("hidden");
+    activeTbUnit = null;
+    totalScore = 0;
+    startUnit({ name: "错词清零专场", words: keys.slice(0, 12) });
   });
 
   const mjEntry = document.getElementById("menu-mahjong");
