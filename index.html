@@ -1193,17 +1193,25 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
   }
   function renderFall() { render(); boardEl.querySelectorAll(".tile").forEach(t => t.classList.add("fall")); }
 
+  function shortMeaning(m) {
+    if (!m) return "";
+    const parts = m.split(/[；;，,]/).map(s => s.trim()).filter(Boolean);
+    const s = parts.slice(0, 2).join("；");
+    return s.length > 12 ? s.slice(0, 11) + "…" : s;
+  }
+
   function renderTargets() {
     targetListEl.innerHTML = "";
     targets.forEach(t => {
       const c = document.createElement("div");
-      if (phase === "spell" && t.done) {
-        c.className = "chip done"; c.textContent = t.word;
-      } else if (phase === "spell") {
-        c.className = "chip blank"; c.textContent = "_".repeat(t.word.length);
+      const zh = shortMeaning(t.info && t.info.meaning) || "_".repeat(t.word.length);
+      if (t.done) {
+        c.className = "chip done";
+        c.textContent = zh + " · " + t.word;
       } else {
-        c.className = "chip " + (t.matched ? "done" : "blank");
-        c.textContent = t.matched ? t.word : "_".repeat(t.word.length);
+        c.className = "chip blank";
+        c.textContent = zh;
+        c.title = (t.info && t.info.pos ? t.info.pos + " " : "") + (t.info && t.info.meaning || "");
       }
       targetListEl.appendChild(c);
     });
@@ -1213,17 +1221,18 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     trayEl.textContent = picked.map(p => grid[p.r][p.c].letter).join("") || "\u00a0";
   }
   function updateHud() {
-    const L = LEVELS[levelIndex];
-    el.level.textContent = levelIndex + 1;
-    el.grade.textContent = L.grade.replace("Grade ", "G");
-    el.score.textContent = totalScore;
-    if (phase === "spell") {
-      el.progressLbl.textContent = "SPELL";
-      el.found.textContent = targets.filter(t => t.done).length + "/" + targets.length;
+    if (activeTbUnit) {
+      const m = activeTbUnit.title.match(/Unit\s*(\d+)/i);
+      el.level.textContent = m ? ("U" + m[1]) : "U1";
+      el.grade.textContent = activeTbUnit.bookName;
     } else {
-      el.progressLbl.textContent = "MATCH";
-      el.found.textContent = targets.filter(t => t.matched).length + "/" + targets.length;
+      const L = LEVELS[levelIndex];
+      el.level.textContent = levelIndex + 1;
+      el.grade.textContent = L.grade.replace("Grade ", "G");
     }
+    el.score.textContent = totalScore;
+    el.progressLbl.textContent = "SPELL";
+    el.found.textContent = targets.filter(t => t.done).length + "/" + targets.length;
   }
 
   // ---------- gravity / refill ----------
@@ -1256,7 +1265,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     await sleep(280);
     renderTargets(); updateHud();
     busy = false;
-    if (targets.every(t => t.done)) startMatchPhase();
+    if (targets.every(t => t.done)) winLevel();
   }
 
   function isPrefix(s) {
@@ -1389,8 +1398,8 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
   });
   function beginStudy() {
     studyIndex = 0; inStudy = true;
-    el.ovTitle.textContent = "STUDY TIME";
-    el.ovText.textContent = "Remember the spelling, sounds and meaning. They will be scrambled next.";
+    el.ovTitle.textContent = "预习单词";
+    el.ovText.textContent = "先记住这些单词的拼写、发音和中文意思，等会看中文拼消英文！";
     el.levelPicker.classList.add("hidden");
     updatePlayerBar(false);
     el.studyCard.classList.remove("hidden");
