@@ -876,6 +876,88 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 .mk-w { font-weight: 800; color: #ffd166; }
 .mk-m { opacity: 0.85; font-size: 12px; text-align: right; }
 
+/* Mode Grid & QQ Dou Dizhu, Spy Word, Word Snake Styles */
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mode-grid .btn { margin-top: 0; font-size: 13px; padding: 9px 6px; }
+.ddz-entry-btn { background: linear-gradient(135deg, #1d4ed8, #0284c7); border: 1.5px solid #ffd166; color: #fff; font-weight: 800; }
+.spy-entry-btn { background: linear-gradient(135deg, #7c3aed, #db2777); border: 1.5px solid #f9a8d4; color: #fff; font-weight: 800; }
+.snk-entry-btn { background: linear-gradient(135deg, #059669, #65a30d); border: 1.5px solid #bef264; color: #fff; font-weight: 800; }
+
+.ddz-bg { background: radial-gradient(circle at 50% 30%, #1e4e8c 0%, #102a54 65%, #091730 100%); }
+.ddz-table { background: radial-gradient(ellipse at center, rgba(29, 78, 137, 0.55), rgba(11, 28, 58, 0.9)); border-color: #b45309; }
+.ddz-opponents { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ddz-desk {
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px dashed rgba(255, 209, 102, 0.35);
+}
+.ddz-who { font-size: 12px; color: #ffd166; font-weight: 700; }
+.ddz-desk-cards, .ddz-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.ddz-card {
+  width: 62px;
+  padding: 5px 4px 7px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #ffffff, #f1f5f9);
+  border: 1.5px solid #cbd5e1;
+  color: #0f172a;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #94a3b8, 0 6px 12px rgba(0,0,0,0.4);
+  transition: transform 0.12s;
+  display: flex; flex-direction: column; align-items: center;
+}
+.ddz-card.red { color: #dc2626; }
+.ddz-card.sel { transform: translateY(-12px); border-color: #f59e0b; box-shadow: 0 10px 0 #d97706, 0 0 0 2px #ffd166; }
+.ddz-card.mini { width: 54px; padding: 4px 3px; }
+.dc-top { width: 100%; display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; padding: 0 3px; }
+.dc-w { font-size: 12px; font-weight: 900; margin: 3px 0 1px; color: #0f172a; }
+.dc-zh { font-size: 10px; color: #475569; }
+
+.spy-bg { background: radial-gradient(circle at 50% 30%, #3b1c6e 0%, #1a0d38 70%, #0d061f 100%); }
+.spy-table { background: rgba(24, 12, 52, 0.85); border-color: #a855f7; }
+.spy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.spy-card {
+  padding: 22px 12px;
+  border-radius: 14px;
+  border: 2px solid rgba(192, 132, 252, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.spy-card.correct { background: #059669; border-color: #6ee7b7; }
+.spy-card.wrong { background: #dc2626; border-color: #fca5a5; }
+.spy-spk { font-size: 14px; opacity: 0.75; }
+
+.snk-table { align-items: center; }
+.snk-prompt-bar {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  padding: 8px 16px; border-radius: 10px; background: rgba(0,0,0,0.35); width: 100%;
+}
+.snk-zh { font-size: 18px; font-weight: 900; color: #ffd166; }
+.snk-prog { font-size: 18px; font-weight: 900; color: #6ee7b7; letter-spacing: 3px; }
+.snk-canvas { border-radius: 12px; border: 2px solid #f4cf6d; max-width: 100%; }
+.snk-pad { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.snk-pad-mid { display: flex; gap: 10px; }
+.snk-btn {
+  width: 56px; height: 44px; border-radius: 10px;
+  background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid #ffd166;
+  font-size: 18px; font-weight: 900; cursor: pointer;
+}
+
 </style>
 </head>
 <body>
@@ -1041,7 +1123,12 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
       <button id="ov-back" class="btn btn-ghost hidden">BACK</button>
       <button id="ov-btn" class="btn">START</button>
     </div>
-    <button id="menu-mahjong" class="btn mj-entry-btn">🀄 英文麻将（语法吃胡模式）</button>
+    <div class="mode-grid">
+      <button id="menu-mahjong" class="btn mj-entry-btn">🀄 英文麻将</button>
+      <button id="menu-ddz" class="btn ddz-entry-btn">🃏 英语斗地主</button>
+      <button id="menu-spy" class="btn spy-entry-btn">🕵️ 找出卧底词</button>
+      <button id="menu-snake" class="btn snk-entry-btn">🐍 单词贪吃蛇</button>
+    </div>
     <button id="menu-mistakes" class="btn btn-ghost mistake-entry-btn">📕 错题本 (<span id="mistake-count">0</span>)</button>
     <button id="menu-teacher" class="link-btn">Teacher</button>
   </div>
@@ -1149,6 +1236,90 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
           <li><b>胡（自摸 / 点炮吃胡）</b>：手牌 + 副露凑齐 <b>4 组面子（三同词 或 主+谓+宾）+ 1 对将牌</b>，且至少包含 1 组完整英文主谓宾句子，即可点<b>「胡！」</b>算番赢金豆！</li>
         </ul>
         <button id="mj-rules-close" class="mj-act hu mj-next-btn">开始搓麻</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QQ-Style English Dou Dizhu Stage -->
+<div id="ddz-stage" class="mj-stage ddz-bg hidden">
+  <div class="mj-table ddz-table">
+    <div class="mj-topbar">
+      <button id="ddz-back" class="mj-topbtn">🏠 返回</button>
+      <div class="mj-title-badge">
+        <span id="ddz-stage-lbl">小学外研 · 倍数 ×1</span>
+        <button id="ddz-stage-switch" class="mj-switch-btn">切换学段</button>
+      </div>
+      <div class="mj-score-box">欢乐豆 <b id="ddz-beans">2000</b></div>
+    </div>
+    <div class="mj-rules-bar">
+      <b>规则：</b>3人斗地主（你是👑地主 vs 2位AI农民）· 牌力 3&lt;4…&lt;A&lt;2&lt;小王&lt;大王 · 支持<b>单张/对子/三带一/5连顺/炸弹(×2)/王炸(×2)</b> · 点「💡 提示」自动选牌！
+    </div>
+    <div class="ddz-opponents">
+      <div id="ddz-ai-2" class="mj-ai-seat"><span class="ai-ava">🐯</span><div><div class="ai-name">左家·小虎(农民)</div><div class="ai-meta" id="ddz-cnt-2">17张</div></div></div>
+      <div id="ddz-ai-1" class="mj-ai-seat"><span class="ai-ava">🐰</span><div><div class="ai-name">右家·小美(农民)</div><div class="ai-meta" id="ddz-cnt-1">17张</div></div></div>
+    </div>
+    <div id="ddz-desk" class="ddz-desk"></div>
+    <div id="ddz-toast" class="mj-toast hidden"></div>
+    <div class="mj-actions">
+      <button id="ddz-btn-pass" class="mj-act discard">不出</button>
+      <button id="ddz-btn-hint" class="mj-act draw">💡 提示</button>
+      <button id="ddz-btn-play" class="mj-act hu">出牌</button>
+    </div>
+    <div class="mj-hand-dock">
+      <div id="ddz-hand" class="ddz-hand"></div>
+    </div>
+    <div id="ddz-win-banner" class="mj-hu-banner hidden">
+      <div class="mj-hu-card">
+        <div id="ddz-win-title" class="mj-hu-fan">🏆 地主胜利！</div>
+        <div id="ddz-win-sub" class="mj-hu-zh"></div>
+        <button id="ddz-win-next" class="mj-act hu mj-next-btn">再来一局</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Spy Word Stage -->
+<div id="spy-stage" class="mj-stage spy-bg hidden">
+  <div class="mj-table spy-table">
+    <div class="mj-topbar">
+      <button id="spy-back" class="mj-topbtn">🏠 返回</button>
+      <div class="mj-title-badge">
+        <span id="spy-stage-lbl">小学外研 · 第 1 题</span>
+        <button id="spy-stage-switch" class="mj-switch-btn">切换学段</button>
+      </div>
+      <div class="mj-score-box">分 <b id="spy-score">0</b> · 连击 <b id="spy-streak">0</b></div>
+    </div>
+    <div class="mj-rules-bar"><b>🕵️ 规则：</b>4个单词中藏着 1 个词类/时态/词性不同的「卧底词」，点击抓出它！</div>
+    <div id="spy-grid" class="spy-grid"></div>
+    <div id="spy-reason" class="mj-toast hidden"></div>
+    <button id="spy-next" class="mj-act hu hidden">下一题 →</button>
+  </div>
+</div>
+
+<!-- Word Snake Stage -->
+<div id="snake-stage" class="mj-stage hidden">
+  <div class="mj-table snk-table">
+    <div class="mj-topbar">
+      <button id="snk-back" class="mj-topbtn">🏠 返回</button>
+      <div class="mj-title-badge">
+        <span id="snk-stage-lbl">小学外研</span>
+        <button id="snk-stage-switch" class="mj-switch-btn">切换学段</button>
+      </div>
+      <div class="mj-score-box">得分 <b id="snk-score">0</b></div>
+    </div>
+    <div class="mj-rules-bar"><b>🐍 规则：</b>看中文提示，控制贪吃蛇吃掉<b>金色正确字母</b>拼出英文（方向键/WASD 或下方按钮）！</div>
+    <div class="snk-prompt-bar">
+      <span id="snk-zh" class="snk-zh">苹果</span>
+      <span id="snk-prog" class="snk-prog">_ _ _ _ _</span>
+    </div>
+    <canvas id="snk-canvas" width="320" height="320" class="snk-canvas"></canvas>
+    <div class="snk-pad">
+      <button id="snk-up" class="snk-btn">▲</button>
+      <div class="snk-pad-mid">
+        <button id="snk-left" class="snk-btn">◀</button>
+        <button id="snk-down" class="snk-btn">▼</button>
+        <button id="snk-right" class="snk-btn">▶</button>
       </div>
     </div>
   </div>
@@ -2215,6 +2386,689 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
 
 </script>
 <script>
+/* WORD POP — QQ-Style English Dou Dizhu (3-Player: Player + 2 AI)
+   Full Dou Dizhu rules with stage-aligned English vocabulary (Primary/Junior/Senior),
+   always-visible rules bar, smart Hint button, Bomb/Rocket effects, and voice TTS. */
+(function () {
+  "use strict";
+
+  // 13 ranks (3..2) mapped to stage-appropriate English words + 2 Jokers = 54-card deck
+  const DECK_WORDS = {
+    primary: [
+      { r: 3, lbl: "3", w: "cat", zh: "猫" },
+      { r: 4, lbl: "4", w: "dog", zh: "狗" },
+      { r: 5, lbl: "5", w: "pen", zh: "钢笔" },
+      { r: 6, lbl: "6", w: "bag", zh: "书包" },
+      { r: 7, lbl: "7", w: "red", zh: "红色" },
+      { r: 8, lbl: "8", w: "sun", zh: "太阳" },
+      { r: 9, lbl: "9", w: "book", zh: "书" },
+      { r: 10, lbl: "10", w: "fish", zh: "鱼" },
+      { r: 11, lbl: "J", w: "milk", zh: "牛奶" },
+      { r: 12, lbl: "Q", w: "apple", zh: "苹果" },
+      { r: 13, lbl: "K", w: "school", zh: "学校" },
+      { r: 14, lbl: "A", w: "friend", zh: "朋友" },
+      { r: 15, lbl: "2", w: "family", zh: "家庭" }
+    ],
+    junior: [
+      { r: 3, lbl: "3", w: "plan", zh: "计划" },
+      { r: 4, lbl: "4", w: "hope", zh: "希望" },
+      { r: 5, lbl: "5", w: "trip", zh: "旅行" },
+      { r: 6, lbl: "6", w: "habit", zh: "习惯" },
+      { r: 7, lbl: "7", w: "brave", zh: "勇敢的" },
+      { r: 8, lbl: "8", w: "dream", zh: "梦想" },
+      { r: 9, lbl: "9", w: "future", zh: "未来" },
+      { r: 10, lbl: "10", w: "museum", zh: "博物馆" },
+      { r: 11, lbl: "J", w: "culture", zh: "文化" },
+      { r: 12, lbl: "Q", w: "science", zh: "科学" },
+      { r: 13, lbl: "K", w: "achieve", zh: "实现" },
+      { r: 14, lbl: "A", w: "believe", zh: "相信" },
+      { r: 15, lbl: "2", w: "success", zh: "成功" }
+    ],
+    senior: [
+      { r: 3, lbl: "3", w: "adapt", zh: "适应" },
+      { r: 4, lbl: "4", w: "apply", zh: "申请" },
+      { r: 5, lbl: "5", w: "aspect", zh: "方面" },
+      { r: 6, lbl: "6", w: "assess", zh: "评估" },
+      { r: 7, lbl: "7", w: "impact", zh: "影响" },
+      { r: 8, lbl: "8", w: "global", zh: "全球的" },
+      { r: 9, lbl: "9", w: "create", zh: "创造" },
+      { r: 10, lbl: "10", w: "balance", zh: "平衡" },
+      { r: 11, lbl: "J", w: "benefit", zh: "益处" },
+      { r: 12, lbl: "Q", w: "inspire", zh: "激励" },
+      { r: 13, lbl: "K", w: "harmony", zh: "和谐" },
+      { r: 14, lbl: "A", w: "advance", zh: "进步" },
+      { r: 15, lbl: "2", w: "freedom", zh: "自由" }
+    ]
+  };
+
+  const SUITS = ["♠", "♥", "♣", "♦"];
+  const $ = id => document.getElementById(id);
+
+  let stageId = "primary";
+  let beans = 2000;
+  let mult = 1;
+  let hands = [[], [], []]; // 0=Player(bottom), 1=Right AI, 2=Left AI
+  let landlord = 0;
+  let bottomCards = [];
+  let turn = 0;
+  let lastPlay = null; // { seat, type, rank, len, cards }
+  let selected = new Set();
+  let gameOver = false;
+  let aiTimer = null;
+  let uidSeq = 1;
+
+  let ctx = null;
+  function tone(freq, dur, type, vol) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "triangle"; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.14, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    } catch (e) { /* ignore */ }
+  }
+  const sndCard = () => tone(380, 0.06, "triangle", 0.14);
+  const sndBomb = () => { tone(120, 0.25, "sawtooth", 0.2); setTimeout(() => tone(80, 0.3, "square", 0.2), 120); };
+  const sndWin = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.18, "triangle", 0.16), i * 110));
+
+  function speak(word) {
+    if (!word) return;
+    const accent = localStorage.getItem("wordpop_accent_v1") === "uk" ? "uk" : "us";
+    const type = accent === "uk" ? 1 : 2;
+    const url = "https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(word) + "&type=" + type;
+    try {
+      const a = new Audio(url);
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function sortHand(h) { h.sort((a, b) => b.r - a.r || a.suit.localeCompare(b.suit)); }
+
+  function buildDeck() {
+    const words = DECK_WORDS[stageId] || DECK_WORDS.primary;
+    const deck = [];
+    words.forEach(item => {
+      SUITS.forEach(s => {
+        deck.push({ uid: uidSeq++, r: item.r, lbl: item.lbl, suit: s, red: s === "♥" || s === "♦", w: item.w, zh: item.zh });
+      });
+    });
+    deck.push({ uid: uidSeq++, r: 16, lbl: "小王", suit: "★", red: false, w: "champion", zh: "冠军" });
+    deck.push({ uid: uidSeq++, r: 17, lbl: "大王", suit: "👑", red: true, w: "victory", zh: "胜利" });
+    return shuffle(deck);
+  }
+
+  // Classify played cards: single, pair, triple, triple1, straight(>=5), bomb(4), rocket(2 jokers)
+  function classify(cards) {
+    const n = cards.length;
+    if (!n) return null;
+    const rs = cards.map(c => c.r).sort((a, b) => a - b);
+    const counts = {};
+    rs.forEach(r => { counts[r] = (counts[r] || 0) + 1; });
+    const keys = Object.keys(counts).map(Number).sort((a, b) => a - b);
+
+    if (n === 2 && rs[0] === 16 && rs[1] === 17) return { type: "rocket", rank: 17, len: 2 };
+    if (n === 1) return { type: "single", rank: rs[0], len: 1 };
+    if (n === 2 && keys.length === 1) return { type: "pair", rank: keys[0], len: 2 };
+    if (n === 3 && keys.length === 1) return { type: "triple", rank: keys[0], len: 3 };
+    if (n === 4 && keys.length === 1) return { type: "bomb", rank: keys[0], len: 4 };
+    if (n === 4 && keys.length === 2) {
+      const k3 = keys.find(k => counts[k] === 3);
+      if (k3) return { type: "triple1", rank: k3, len: 4 };
+    }
+    if (n >= 5 && keys.length === n && rs[n - 1] <= 14) {
+      let ok = true;
+      for (let i = 1; i < n; i++) if (rs[i] !== rs[i - 1] + 1) ok = false;
+      if (ok) return { type: "straight", rank: rs[0], len: n };
+    }
+    return null;
+  }
+
+  function canBeat(play, prev) {
+    if (!play) return false;
+    if (!prev) return true;
+    if (play.type === "rocket") return true;
+    if (prev.type === "rocket") return false;
+    if (play.type === "bomb" && prev.type !== "bomb") return true;
+    if (play.type === prev.type && play.len === prev.len && play.rank > prev.rank) return true;
+    return false;
+  }
+
+  // Find a valid beating play from hand (used by both AI and Player's Hint button!)
+  function findPlay(hand, prev) {
+    const byR = {};
+    hand.forEach(c => { (byR[c.r] = byR[c.r] || []).push(c); });
+    const ranks = Object.keys(byR).map(Number).sort((a, b) => a - b);
+
+    if (!prev) {
+      // Lead with smallest pair or single
+      const pairR = ranks.find(r => byR[r].length === 2);
+      if (pairR) return byR[pairR].slice(0, 2);
+      return [byR[ranks[0]][0]];
+    }
+    if (prev.type === "single") {
+      const r = ranks.find(x => x > prev.rank);
+      if (r) return [byR[r][0]];
+    } else if (prev.type === "pair") {
+      const r = ranks.find(x => x > prev.rank && byR[x].length >= 2);
+      if (r) return byR[r].slice(0, 2);
+    } else if (prev.type === "triple") {
+      const r = ranks.find(x => x > prev.rank && byR[x].length >= 3);
+      if (r) return byR[r].slice(0, 3);
+    } else if (prev.type === "triple1") {
+      const r = ranks.find(x => x > prev.rank && byR[x].length >= 3);
+      if (r) {
+        const kickerR = ranks.find(x => x !== r);
+        if (kickerR) return byR[r].slice(0, 3).concat([byR[kickerR][0]]);
+      }
+    } else if (prev.type === "straight") {
+      for (let start = prev.rank + 1; start + prev.len - 1 <= 14; start++) {
+        const seq = [];
+        let ok = true;
+        for (let k = 0; k < prev.len; k++) {
+          if (byR[start + k] && byR[start + k].length) seq.push(byR[start + k][0]);
+          else { ok = false; break; }
+        }
+        if (ok) return seq;
+      }
+    }
+    // Check bomb
+    if (prev.type !== "rocket") {
+      const br = ranks.find(x => byR[x].length === 4 && (prev.type !== "bomb" || x > prev.rank));
+      if (br) return byR[br].slice(0, 4);
+      if (byR[16] && byR[17]) return [byR[16][0], byR[17][0]];
+    }
+    return null;
+  }
+
+  function showToast(msg, isErr) {
+    const t = $("ddz-toast");
+    t.textContent = msg;
+    t.className = "mj-toast " + (isErr ? "err" : "ok");
+    t.classList.remove("hidden");
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.add("hidden"), 2400);
+  }
+
+  function openDDZ(stage) {
+    stageId = DECK_WORDS[stage] ? stage : "primary";
+    $("overlay").classList.add("hidden");
+    $("app").classList.add("hidden");
+    $("ddz-stage").classList.remove("hidden");
+    startRound();
+  }
+  function closeDDZ() {
+    clearTimeout(aiTimer);
+    $("ddz-stage").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    if (typeof window.__popMenu === "function") window.__popMenu();
+  }
+
+  function startRound() {
+    clearTimeout(aiTimer);
+    const deck = buildDeck();
+    hands = [deck.slice(0, 17), deck.slice(17, 34), deck.slice(34, 51)];
+    bottomCards = deck.slice(51, 54);
+    landlord = 0; // Player is landlord by default for maximum fun (gets 3 bottom cards)
+    hands[0] = hands[0].concat(bottomCards);
+    hands.forEach(sortHand);
+    mult = 1;
+    turn = 0;
+    lastPlay = null;
+    selected.clear();
+    gameOver = false;
+    $("ddz-win-banner").classList.add("hidden");
+    showToast("你是地主！获得 3 张底牌，先出牌！点「💡 提示」可智能选牌", false);
+    render();
+  }
+
+  function playCards(seat, cards) {
+    const info = classify(cards);
+    const drop = new Set(cards.map(c => c.uid));
+    hands[seat] = hands[seat].filter(c => !drop.has(c.uid));
+    lastPlay = Object.assign({ seat, cards }, info);
+    selected.clear();
+    if (info.type === "bomb" || info.type === "rocket") {
+      mult *= 2;
+      sndBomb();
+      showToast((info.type === "rocket" ? "🚀 王炸！" : "💣 炸弹！") + " 倍数翻倍 ×" + mult, false);
+    } else {
+      sndCard();
+    }
+    speak(cards[0].w);
+
+    if (hands[seat].length === 0) {
+      gameOver = true;
+      sndWin();
+      const delta = 200 * mult;
+      if (seat === 0) beans += delta; else beans = Math.max(0, beans - delta);
+      $("ddz-win-title").textContent = seat === 0 ? "🏆 地主胜利！" : "😅 农民获胜！";
+      $("ddz-win-sub").textContent = (seat === 0 ? "赢得 +" : "失去 -") + delta + " 欢乐豆（倍数 ×" + mult + "）";
+      $("ddz-win-banner").classList.remove("hidden");
+      render();
+      return;
+    }
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    turn = (turn + 1) % 3;
+    if (lastPlay && lastPlay.seat === turn) lastPlay = null; // everyone passed
+    render();
+    if (turn !== 0 && !gameOver) {
+      aiTimer = setTimeout(() => aiTurn(turn), 800);
+    }
+  }
+
+  function aiTurn(seat) {
+    if (gameOver) return;
+    const prev = (lastPlay && lastPlay.seat !== seat) ? lastPlay : null;
+    const pick = findPlay(hands[seat], prev);
+    if (pick) {
+      playCards(seat, pick);
+    } else {
+      showToast((seat === 1 ? "右家·小美" : "左家·小虎") + "：要不起（不出）", false);
+      advanceTurn();
+    }
+  }
+
+  function makeCardEl(c, mini) {
+    const b = document.createElement("button");
+    b.className = "ddz-card" + (c.red ? " red" : "") + (mini ? " mini" : "") + (selected.has(c.uid) ? " sel" : "");
+    b.innerHTML =
+      '<div class="dc-top"><span>' + c.lbl + '</span><span>' + c.suit + '</span></div>' +
+      '<div class="dc-w">' + c.w + '</div>' +
+      '<div class="dc-zh">' + c.zh + '</div>';
+    return b;
+  }
+
+  function render() {
+    const names = { primary: "小学外研", junior: "初中外研", senior: "高中人教" };
+    $("ddz-stage-lbl").textContent = names[stageId] + " · 倍数 ×" + mult;
+    $("ddz-beans").textContent = beans;
+    $("ddz-cnt-1").textContent = hands[1].length + "张";
+    $("ddz-cnt-2").textContent = hands[2].length + "张";
+    $("ddz-ai-1").classList.toggle("active-turn", turn === 1 && !gameOver);
+    $("ddz-ai-2").classList.toggle("active-turn", turn === 2 && !gameOver);
+
+    // Table center played cards
+    const desk = $("ddz-desk");
+    desk.innerHTML = "";
+    if (!lastPlay) {
+      desk.innerHTML = '<span class="mj-river-hint">' + (turn === 0 ? "轮到你自由出牌！" : "等待对手出牌...") + '</span>';
+    } else {
+      const who = lastPlay.seat === 0 ? "我" : lastPlay.seat === 1 ? "右家·小美" : "左家·小虎";
+      const lbl = document.createElement("div");
+      lbl.className = "ddz-who";
+      lbl.textContent = who + " 出牌：";
+      desk.appendChild(lbl);
+      const row = document.createElement("div");
+      row.className = "ddz-desk-cards";
+      lastPlay.cards.forEach(c => row.appendChild(makeCardEl(c, true)));
+      desk.appendChild(row);
+    }
+
+    // Player hand
+    const hBox = $("ddz-hand");
+    hBox.innerHTML = "";
+    hands[0].forEach(c => {
+      const el = makeCardEl(c, false);
+      el.addEventListener("click", () => {
+        if (turn !== 0 || gameOver) return;
+        if (selected.has(c.uid)) selected.delete(c.uid);
+        else { selected.add(c.uid); speak(c.w); }
+        render();
+      });
+      hBox.appendChild(el);
+    });
+
+    const isMyTurn = turn === 0 && !gameOver;
+    const mustLead = !lastPlay || lastPlay.seat === 0;
+    $("ddz-btn-play").disabled = !isMyTurn;
+    $("ddz-btn-hint").disabled = !isMyTurn;
+    $("ddz-btn-pass").disabled = !isMyTurn || mustLead;
+  }
+
+  function bindEvents() {
+    $("ddz-back").addEventListener("click", closeDDZ);
+    $("ddz-stage-switch").addEventListener("click", () => {
+      const order = ["primary", "junior", "senior"];
+      stageId = order[(order.indexOf(stageId) + 1) % order.length];
+      startRound();
+    });
+    $("ddz-btn-hint").addEventListener("click", () => {
+      if (turn !== 0 || gameOver) return;
+      const prev = (lastPlay && lastPlay.seat !== 0) ? lastPlay : null;
+      const pick = findPlay(hands[0], prev);
+      selected.clear();
+      if (pick) {
+        pick.forEach(c => selected.add(c.uid));
+        speak(pick[0].w);
+        showToast("💡 已为你选好可出的牌：" + pick.map(c => c.w).join(" + "), false);
+      } else {
+        showToast("没有能压过上家的牌，请点「不出」", true);
+      }
+      render();
+    });
+    $("ddz-btn-play").addEventListener("click", () => {
+      if (turn !== 0 || gameOver) return;
+      const cards = hands[0].filter(c => selected.has(c.uid));
+      const info = classify(cards);
+      const prev = (lastPlay && lastPlay.seat !== 0) ? lastPlay : null;
+      if (!info) { showToast("牌型不合法！支持：单张/对子/三带一/5连顺/炸弹/王炸", true); return; }
+      if (!canBeat(info, prev)) { showToast("压不过上家的牌，点「💡 提示」看看！", true); return; }
+      playCards(0, cards);
+    });
+    $("ddz-btn-pass").addEventListener("click", () => {
+      if (turn !== 0 || gameOver || !lastPlay || lastPlay.seat === 0) return;
+      selected.clear();
+      advanceTurn();
+    });
+    $("ddz-win-next").addEventListener("click", startRound);
+  }
+
+  document.addEventListener("DOMContentLoaded", bindEvents);
+  window.DouDizhu = { open: openDDZ, close: closeDDZ };
+})();
+
+</script>
+<script>
+/* WORD POP — Spy Word (Find the Odd Word Out)
+   Strictly scoped by stage (Primary FLTRP / Junior FLTRP / Senior PEP). */
+(function () {
+  "use strict";
+  const QUESTIONS = {
+    primary: [
+      { words: ["apple", "banana", "orange", "desk"], spy: "desk", reason: "desk 是课桌（家具），其余 3 个都是水果！" },
+      { words: ["cat", "dog", "bird", "book"], spy: "book", reason: "book 是书本（文具），其余 3 个都是动物！" },
+      { words: ["red", "blue", "green", "milk"], spy: "milk", reason: "milk 是牛奶（饮品），其余 3 个都是颜色！" },
+      { words: ["run", "jump", "swim", "pen"], spy: "pen", reason: "pen 是名词（钢笔），其余 3 个都是动词！" },
+      { words: ["mother", "father", "sister", "school"], spy: "school", reason: "school 是地点，其余 3 个都是家庭成员！" },
+      { words: ["spring", "summer", "winter", "Monday"], spy: "Monday", reason: "Monday 是星期，其余 3 个都是季节！" }
+    ],
+    junior: [
+      { words: ["went", "saw", "visited", "play"], spy: "play", reason: "play 是动词原形，其余 3 个都是过去式！" },
+      { words: ["happy", "brave", "clever", "quickly"], spy: "quickly", reason: "quickly 是副词，其余 3 个都是形容词！" },
+      { words: ["museum", "library", "hospital", "umbrella"], spy: "umbrella", reason: "umbrella 是物品（雨伞），其余 3 个都是场所！" },
+      { words: ["yesterday", "ago", "last week", "tomorrow"], spy: "tomorrow", reason: "tomorrow 用于将来时，其余 3 个都用于过去时！" },
+      { words: ["he", "she", "it", "they"], spy: "they", reason: "they 是复数代词，其余 3 个都是第三人称单数！" }
+    ],
+    senior: [
+      { words: ["achieve", "acquire", "adapt", "accurate"], spy: "accurate", reason: "accurate 是形容词（精确的），其余 3 个都是动词！" },
+      { words: ["rapidly", "globally", "effectively", "harmony"], spy: "harmony", reason: "harmony 是名词（和谐），其余 3 个都是副词！" },
+      { words: ["although", "because", "unless", "however"], spy: "however", reason: "however 是副词（不能直接连接两个句子），其余 3 个都是从属连词！" },
+      { words: ["interested", "excited", "surprised", "interesting"], spy: "interesting", reason: "interesting 修饰事物，其余 3 个 -ed 形容词通常修饰人的感受！" },
+      { words: ["innovation", "ambition", "solution", "inspire"], spy: "inspire", reason: "inspire 是动词（激励），其余 3 个都是名词！" }
+    ]
+  };
+
+  const $ = id => document.getElementById(id);
+  let stageId = "primary", idx = 0, score = 0, streak = 0, locked = false;
+
+  function speak(w) {
+    const accent = localStorage.getItem("wordpop_accent_v1") === "uk" ? "uk" : "us";
+    try { new Audio("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(w) + "&type=" + (accent === "uk" ? 1 : 2)).play().catch(() => {}); } catch (e) {}
+  }
+
+  function openSpy(stage) {
+    stageId = QUESTIONS[stage] ? stage : "primary";
+    idx = 0; score = 0; streak = 0;
+    $("overlay").classList.add("hidden");
+    $("app").classList.add("hidden");
+    $("spy-stage").classList.remove("hidden");
+    renderQ();
+  }
+  function closeSpy() {
+    $("spy-stage").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    if (typeof window.__popMenu === "function") window.__popMenu();
+  }
+
+  function renderQ() {
+    locked = false;
+    const list = QUESTIONS[stageId];
+    const q = list[idx % list.length];
+    const names = { primary: "小学外研", junior: "初中外研", senior: "高中人教" };
+    $("spy-stage-lbl").textContent = names[stageId] + " · 第 " + (idx + 1) + " 题";
+    $("spy-score").textContent = score;
+    $("spy-streak").textContent = streak;
+    $("spy-reason").classList.add("hidden");
+    $("spy-next").classList.add("hidden");
+
+    const grid = $("spy-grid");
+    grid.innerHTML = "";
+    const shuffled = q.words.slice().sort(() => Math.random() - 0.5);
+    shuffled.forEach(w => {
+      const btn = document.createElement("button");
+      btn.className = "spy-card";
+      btn.innerHTML = '<span class="spy-w">' + w + '</span><span class="spy-spk">🔊</span>';
+      btn.addEventListener("click", () => {
+        speak(w);
+        if (locked) return;
+        locked = true;
+        if (w === q.spy) {
+          btn.classList.add("correct");
+          streak++; score += 100 + streak * 20;
+          $("spy-reason").textContent = "✅ 抓到卧底啦！" + q.reason;
+          $("spy-reason").className = "mj-toast ok";
+        } else {
+          btn.classList.add("wrong");
+          streak = 0;
+          grid.querySelectorAll(".spy-card").forEach(c => {
+            if (c.querySelector(".spy-w").textContent === q.spy) c.classList.add("correct");
+          });
+          $("spy-reason").textContent = "❌ 猜错啦！卧底是「" + q.spy + "」：" + q.reason;
+          $("spy-reason").className = "mj-toast err";
+        }
+        $("spy-score").textContent = score;
+        $("spy-streak").textContent = streak;
+        $("spy-reason").classList.remove("hidden");
+        $("spy-next").classList.remove("hidden");
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $("spy-back").addEventListener("click", closeSpy);
+    $("spy-stage-switch").addEventListener("click", () => {
+      const o = ["primary", "junior", "senior"];
+      stageId = o[(o.indexOf(stageId) + 1) % o.length];
+      idx = 0; renderQ();
+    });
+    $("spy-next").addEventListener("click", () => { idx++; renderQ(); });
+  });
+
+  window.SpyGame = { open: openSpy, close: closeSpy };
+})();
+
+</script>
+<script>
+/* WORD POP — Word Snake (Eat letters in order to spell the Chinese prompt)
+   Uses stage-scoped enriched vocabulary (Primary/Junior/Senior, no out-of-scope). */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const GRID = 16;
+  let stageId = "primary", timer = null, score = 0;
+  let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
+  let curWord = null, letterIdx = 0, foods = [];
+
+  function speak(w) {
+    const accent = localStorage.getItem("wordpop_accent_v1") === "uk" ? "uk" : "us";
+    try { new Audio("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(w) + "&type=" + (accent === "uk" ? 1 : 2)).play().catch(() => {}); } catch (e) {}
+  }
+
+  function pickWord() {
+    const tbs = window.TEXTBOOKS || [];
+    const st = tbs.find(s => s.id === stageId) || tbs[0];
+    const pool = [];
+    if (st) st.books.forEach(b => b.units.forEach(u => u.words.forEach(w => {
+      if (/^[a-zA-Z]{3,7}$/.test(w)) pool.push(w);
+    })));
+    const w = pool.length ? pool[Math.floor(Math.random() * pool.length)] : "apple";
+    const en = (window.ENRICHED || []).find(x => x.w.toLowerCase() === w.toLowerCase());
+    curWord = { w: w.toLowerCase(), zh: en ? en.meaning.split(/[；;，,]/)[0] : w };
+    letterIdx = 0;
+    spawnFoods();
+    updatePrompt();
+  }
+
+  function freeCell() {
+    for (let k = 0; k < 200; k++) {
+      const x = Math.floor(Math.random() * GRID), y = Math.floor(Math.random() * GRID);
+      if (!snake.some(s => s.x === x && s.y === y) && !foods.some(f => f.x === x && f.y === y)) return { x, y };
+    }
+    return { x: 1, y: 1 };
+  }
+
+  function spawnFoods() {
+    foods = [];
+    const targetCh = curWord.w[letterIdx];
+    const p = freeCell();
+    foods.push({ x: p.x, y: p.y, ch: targetCh, right: true });
+    // Add 3 decoy letters
+    const alpha = "abcdefghijklmnopqrstuvwxyz";
+    for (let i = 0; i < 3; i++) {
+      let ch = alpha[Math.floor(Math.random() * 26)];
+      if (ch === targetCh) ch = alpha[(alpha.indexOf(ch) + 1) % 26];
+      const d = freeCell();
+      foods.push({ x: d.x, y: d.y, ch, right: false });
+    }
+  }
+
+  function updatePrompt() {
+    const names = { primary: "小学外研", junior: "初中外研", senior: "高中人教" };
+    $("snk-stage-lbl").textContent = names[stageId];
+    $("snk-score").textContent = score;
+    $("snk-zh").textContent = curWord.zh;
+    const prog = curWord.w.split("").map((c, i) => i < letterIdx ? c.toUpperCase() : "_").join(" ");
+    $("snk-prog").textContent = prog;
+  }
+
+  function draw() {
+    const cv = $("snk-canvas");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const cell = cv.width / GRID;
+    ctx.fillStyle = "#0b2b1e";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    // Grid lines
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    for (let i = 0; i <= GRID; i++) {
+      ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, cv.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(cv.width, i * cell); ctx.stroke();
+    }
+    // Foods
+    foods.forEach(f => {
+      ctx.fillStyle = f.right ? "#ffd166" : "#334155";
+      ctx.beginPath();
+      ctx.arc(f.x * cell + cell / 2, f.y * cell + cell / 2, cell * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = f.right ? "#111827" : "#e2e8f0";
+      ctx.font = "bold " + Math.floor(cell * 0.58) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(f.ch.toUpperCase(), f.x * cell + cell / 2, f.y * cell + cell / 2 + 1);
+    });
+    // Snake
+    snake.forEach((s, i) => {
+      ctx.fillStyle = i === 0 ? "#34d399" : "#10b981";
+      ctx.fillRect(s.x * cell + 2, s.y * cell + 2, cell - 4, cell - 4);
+    });
+  }
+
+  function step() {
+    dir = nextDir;
+    const head = { x: (snake[0].x + dir.x + GRID) % GRID, y: (snake[0].y + dir.y + GRID) % GRID };
+    snake.unshift(head);
+    const hitIdx = foods.findIndex(f => f.x === head.x && f.y === head.y);
+    if (hitIdx >= 0) {
+      const f = foods[hitIdx];
+      if (f.right) {
+        letterIdx++;
+        score += 20;
+        if (letterIdx >= curWord.w.length) {
+          score += 60;
+          speak(curWord.w);
+          pickWord();
+        } else {
+          spawnFoods();
+          updatePrompt();
+        }
+      } else {
+        // Wrong letter: shrink slightly, respawn foods
+        if (snake.length > 3) snake.pop();
+        snake.pop();
+        score = Math.max(0, score - 10);
+        spawnFoods();
+        updatePrompt();
+      }
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function openSnake(stage) {
+    stageId = ["primary", "junior", "senior"].includes(stage) ? stage : "primary";
+    $("overlay").classList.add("hidden");
+    $("app").classList.add("hidden");
+    $("snake-stage").classList.remove("hidden");
+    score = 0;
+    snake = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }];
+    dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
+    pickWord();
+    draw();
+    clearInterval(timer);
+    timer = setInterval(step, 180);
+  }
+  function closeSnake() {
+    clearInterval(timer);
+    $("snake-stage").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    if (typeof window.__popMenu === "function") window.__popMenu();
+  }
+
+  function setDir(dx, dy) {
+    if (dir.x === -dx && dir.y === -dy) return;
+    nextDir = { x: dx, y: dy };
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $("snk-back").addEventListener("click", closeSnake);
+    $("snk-stage-switch").addEventListener("click", () => {
+      const o = ["primary", "junior", "senior"];
+      stageId = o[(o.indexOf(stageId) + 1) % o.length];
+      pickWord();
+    });
+    $("snk-up").addEventListener("click", () => setDir(0, -1));
+    $("snk-down").addEventListener("click", () => setDir(0, 1));
+    $("snk-left").addEventListener("click", () => setDir(-1, 0));
+    $("snk-right").addEventListener("click", () => setDir(1, 0));
+    document.addEventListener("keydown", e => {
+      if ($("snake-stage").classList.contains("hidden")) return;
+      if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); setDir(0, -1); }
+      else if (e.key === "ArrowDown" || e.key === "s") { e.preventDefault(); setDir(0, 1); }
+      else if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); setDir(-1, 0); }
+      else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); setDir(1, 0); }
+    });
+  });
+
+  window.SnakeGame = { open: openSnake, close: closeSnake };
+})();
+
+</script>
+<script>
 /* WORD POP — two-stage engine.
    Stage 1 SPELL: scattered letters, tap in order to spell each target word.
    Stage 2 MATCH: pair each English word with its Chinese meaning.
@@ -3161,11 +4015,13 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
   });
 
   const mjEntry = document.getElementById("menu-mahjong");
-  if (mjEntry) {
-    mjEntry.addEventListener("click", () => {
-      if (window.Mahjong) window.Mahjong.open(pickerStageId || "primary");
-    });
-  }
+  if (mjEntry) mjEntry.addEventListener("click", () => { if (window.Mahjong) window.Mahjong.open(pickerStageId || "primary"); });
+  const ddzEntry = document.getElementById("menu-ddz");
+  if (ddzEntry) ddzEntry.addEventListener("click", () => { if (window.DouDizhu) window.DouDizhu.open(pickerStageId || "primary"); });
+  const spyEntry = document.getElementById("menu-spy");
+  if (spyEntry) spyEntry.addEventListener("click", () => { if (window.SpyGame) window.SpyGame.open(pickerStageId || "primary"); });
+  const snkEntry = document.getElementById("menu-snake");
+  if (snkEntry) snkEntry.addEventListener("click", () => { if (window.SnakeGame) window.SnakeGame.open(pickerStageId || "primary"); });
 
   // No login required by default: go straight to menu, with optional login in player bar.
   const authOverlay = document.getElementById("auth-overlay");
