@@ -2414,6 +2414,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     hands[0] = hands[0].filter(x => x.uid !== tile.uid);
     sortHand(hands[0]);
     selectedUid = null;
+    $("mj-toast").classList.add("hidden");
     sndTile();
     river.push({ tile, fromSeat: 0 });
     onTileDiscarded(tile, 0);
@@ -2506,6 +2507,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
 
     $("mj-btn-pass").addEventListener("click", () => {
       if (phase !== "player_claim" || !pendingDiscard) return;
+      $("mj-toast").classList.add("hidden");
       const next = (pendingDiscard.fromSeat + 1) % 4;
       pendingDiscard = null;
       doDraw(next);
@@ -3773,6 +3775,9 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     trayWrap.classList.remove("hidden");
     matchEl.classList.add("hidden");
     el.targetsTitle.textContent = unit.name;
+    boardEl.classList.remove("hidden");
+    matchEl.classList.add("hidden");
+    trayWrap.classList.remove("hidden");
     stopTimer(); el.timer.classList.add("hidden");
     streak = 0; bestStreak = 0;
     buildBoard(); render(); renderTargets(); updateTray(); updateHud();
@@ -4248,7 +4253,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
 </script>
 <script>
 (function(){
-  window.__APP_VER__ = "1796102935675";
+  window.__APP_VER__ = "1796103109230";
   if (location.protocol.startsWith("http")) {
     fetch(location.pathname + "?_chk=" + Date.now(), { cache: "no-store" })
       .then(r => r.text())
