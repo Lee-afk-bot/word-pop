@@ -1047,6 +1047,9 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
   font-weight: 700;
 }
 
+.mk-left { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.mk-pho { font-size: 11px; color: #7dd3fc; font-family: "Segoe UI", Arial, sans-serif; }
+
 </style>
 </head>
 <body>
@@ -4124,9 +4127,13 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     if (pracBtn) pracBtn.classList.remove("hidden");
     keys.forEach(k => {
       const info = INFO[k] || fallbackInfo(k);
+      const pho = info.phonetic_uk || info.phonetic_us || "";
       const row = document.createElement("button");
       row.className = "mistake-row";
-      row.innerHTML = '<span class="mk-w">' + (info.w || k) + ' 🔊</span><span class="mk-m">' + (info.meaning || "") + '</span>';
+      row.innerHTML =
+        '<div class="mk-left"><span class="mk-w">' + (info.w || k) + ' 🔊</span>' +
+        (pho ? '<span class="mk-pho">' + pho + '</span>' : '') +
+        '</div><span class="mk-m">' + (info.pos ? info.pos + " " : "") + (info.meaning || "") + '</span>';
       row.addEventListener("click", () => speak(info.w || k));
       listEl.appendChild(row);
     });
@@ -4162,10 +4169,14 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     words.forEach(item => {
       const w = typeof item === "string" ? item : item.w;
       const info = INFO[w.toLowerCase()] || {};
+      const pho = info.phonetic_uk || info.phonetic_us || "";
       const zh = (typeof item === "object" && item.zh) ? item.zh : (info.meaning || "");
       const row = document.createElement("button");
       row.className = "mistake-row";
-      row.innerHTML = '<span class="mk-w">' + w + ' 🔊</span><span class="mk-m">' + zh + '</span>';
+      row.innerHTML =
+        '<div class="mk-left"><span class="mk-w">' + w + ' 🔊</span>' +
+        (pho ? '<span class="mk-pho">' + pho + '</span>' : '') +
+        '</div><span class="mk-m">' + (info.pos ? info.pos + " " : "") + zh + '</span>';
       row.addEventListener("click", () => speak(w));
       listEl.appendChild(row);
     });
@@ -4214,7 +4225,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
 </script>
 <script>
 (function(){
-  window.__APP_VER__ = "1796102762610";
+  window.__APP_VER__ = "1796102880865";
   if (location.protocol.startsWith("http")) {
     fetch(location.pathname + "?_chk=" + Date.now(), { cache: "no-store" })
       .then(r => r.text())
