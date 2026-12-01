@@ -655,6 +655,66 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 .mj-hu-zh { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
 .mj-next-btn { width: 100%; }
 
+/* 4-Player AI seats & Meld bar */
+.mj-ai-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.mj-ai-seat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(7, 36, 24, 0.72);
+  border: 1.5px solid rgba(244, 207, 109, 0.3);
+  color: #e2e8f0;
+  font-size: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.mj-ai-seat.active-turn {
+  border-color: #ffd166;
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.55);
+  background: rgba(16, 78, 52, 0.9);
+}
+.ai-ava { font-size: 20px; }
+.ai-name { font-weight: 800; color: #fff4cc; font-size: 12px; }
+.ai-meta { font-size: 11px; color: #a7f3d0; }
+.mj-table-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mj-rule-tip { font-size: 11px; color: #fde68a; opacity: 0.9; }
+.mj-tile.latest { box-shadow: 0 0 0 2.5px #ffd166, 0 4px 10px rgba(255, 209, 102, 0.6); }
+.mj-player-melds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 10px;
+}
+.mj-meld-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(244, 207, 109, 0.45);
+}
+.mj-meld-tag {
+  background: #f59e0b;
+  color: #111827;
+  font-weight: 900;
+  font-size: 11px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.mj-act.kong { background: linear-gradient(180deg, #a855f7, #6b21a8); }
+
 </style>
 </head>
 <body>
@@ -833,41 +893,42 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
         <span id="mj-stage-lbl">小学外研 · 第 1 局</span>
         <button id="mj-stage-switch" class="mj-switch-btn">切换学段</button>
       </div>
-      <div class="mj-score-box">金豆 <b id="mj-score">0</b></div>
+      <div class="mj-score-box">金豆 <b id="mj-score">1000</b></div>
     </div>
 
-    <div class="mj-goal-card">
-      <div class="mj-grammar-row">
-        <span id="mj-grammar" class="mj-grammar-tag">本局语法</span>
-        <span class="mj-wall-badge">牌墙余 <b id="mj-wall-cnt">0</b> 张</span>
+    <div class="mj-ai-row">
+      <div id="mj-seat-3" class="mj-ai-seat">
+        <span class="ai-ava">🐱</span>
+        <div><div class="ai-name">西家 · 丽丽</div><div class="ai-meta"><span class="ai-cnt">13张</span> <span class="ai-melds"></span></div></div>
       </div>
-      <div id="mj-zh" class="mj-zh-prompt">目标句意</div>
-      <div class="mj-legend">
-        <span class="lg s">蓝·主语</span>
-        <span class="lg v">红·谓语</span>
-        <span class="lg o">绿·宾表</span>
-        <span class="lg a">黄·状语</span>
+      <div id="mj-seat-2" class="mj-ai-seat">
+        <span class="ai-ava">🦊</span>
+        <div><div class="ai-name">北家 · 豆包</div><div class="ai-meta"><span class="ai-cnt">13张</span> <span class="ai-melds"></span></div></div>
+      </div>
+      <div id="mj-seat-1" class="mj-ai-seat">
+        <span class="ai-ava">🤖</span>
+        <div><div class="ai-name">东家 · 小明</div><div class="ai-meta"><span class="ai-cnt">13张</span> <span class="ai-melds"></span></div></div>
       </div>
     </div>
 
     <div class="mj-center-area">
-      <div id="mj-river" class="mj-river"></div>
-      <div class="mj-slots-wrap">
-        <div class="mj-slots-hdr">
-          <span>造句胡牌区（点击已放牌可退回手牌）</span>
-          <span id="mj-ting" class="mj-ting hidden">✨ 听牌！可胡</span>
-        </div>
-        <div id="mj-slots" class="mj-slots"></div>
+      <div class="mj-table-info">
+        <span class="mj-wall-badge">144张牌库 · 余 <b id="mj-wall-cnt">91</b> 张</span>
+        <span class="mj-rule-tip">胡牌：4组面子(三同/主谓宾) + 1对将牌</span>
       </div>
+      <div id="mj-river" class="mj-river"></div>
+      <div id="mj-player-melds" class="mj-player-melds"></div>
     </div>
 
     <div id="mj-toast" class="mj-toast hidden"></div>
 
     <div class="mj-actions">
-      <button id="mj-btn-put" class="mj-act put">上牌</button>
-      <button id="mj-btn-discard" class="mj-act discard">出牌换张</button>
-      <button id="mj-btn-draw" class="mj-act draw">摸牌</button>
-      <button id="mj-btn-hu" class="mj-act hu">胡！</button>
+      <button id="mj-btn-chow" class="mj-act put hidden">吃！</button>
+      <button id="mj-btn-pong" class="mj-act draw hidden">碰！</button>
+      <button id="mj-btn-kong" class="mj-act kong hidden">杠！</button>
+      <button id="mj-btn-hu" class="mj-act hu glow hidden">胡！</button>
+      <button id="mj-btn-pass" class="mj-act discard hidden">过</button>
+      <button id="mj-btn-discard" class="mj-act discard">出牌</button>
     </div>
 
     <div class="mj-hand-dock">
@@ -877,7 +938,7 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
     <div id="mj-hu-banner" class="mj-hu-banner hidden">
       <div class="mj-hu-card">
         <div class="mj-hu-seal">胡</div>
-        <div id="mj-hu-fan" class="mj-hu-fan">平胡 · 1番</div>
+        <div id="mj-hu-fan" class="mj-hu-fan">语法吃胡 · 2番</div>
         <div id="mj-hu-sent" class="mj-hu-sent"></div>
         <div id="mj-hu-zh" class="mj-hu-zh"></div>
         <button id="mj-hu-next" class="mj-act hu mj-next-btn">下一局</button>
@@ -1277,227 +1338,75 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
 
 </script>
 <script>
-/* WORD POP — English Mahjong (QQ-Mahjong style grammar builder)
-   Players collect & arrange color-coded English tiles (Blue=Subject, Red=Verb,
-   Green=Object/Complement, Gold=Adverbial/Connector) to form a grammatically
-   correct sentence matching the current stage's Nanning textbook grammar. */
+/* WORD POP — 4-Player 144-Tile English Mahjong (QQ-Mahjong Style)
+   - 36 stage-aligned English tiles x 4 copies = 144 standard tiles
+   - 4 seats: South (Player), East (AI), North (AI), West (AI)
+   - Full rules: Draw, Discard, Chow (grammar phrase), Pong (3 of a kind),
+     Kong (4 of a kind + bonus draw), Hu (Self-draw / Discard win) */
 (function () {
   "use strict";
 
-  // Grammar hands strictly partitioned by stage (no out-of-scope grammar)
-  const HANDS = {
-    primary: [
-      {
-        grammar: "一般现在时 · 主谓宾",
-        zh: "我每天都喜欢吃苹果。",
-        fan: 1,
-        fanName: "平胡 · 1番",
-        sentence: "I like apples every day.",
-        tiles: [
-          { t: "I", c: "s" },
-          { t: "like", c: "v" },
-          { t: "apples", c: "o" },
-          { t: "every day", c: "a" }
-        ],
-        decoys: [
-          { t: "likes", c: "v", tip: "主语 I 是第一人称，动词不需要加 s 哦！" },
-          { t: "yesterday", c: "a", tip: "yesterday 是过去时间，和一般现在时 like 不搭配哦！" },
-          { t: "apple", c: "o", tip: "泛指苹果时通常用复数 apples 哦！" }
-        ]
-      },
-      {
-        grammar: "第三人称单数 · 动词+s",
-        zh: "她每天早上都去上学。",
-        fan: 2,
-        fanName: "三单胡 · 2番",
-        sentence: "She goes to school every morning.",
-        tiles: [
-          { t: "She", c: "s" },
-          { t: "goes", c: "v" },
-          { t: "to school", c: "o" },
-          { t: "every morning", c: "a" }
-        ],
-        decoys: [
-          { t: "go", c: "v", tip: "诈胡！主语 She 是第三人称单数，动词 go 要变成 goes！" },
-          { t: "went", c: "v", tip: "every morning 表示习惯，要用一般现在时 goes，不能用过去式 went！" },
-          { t: "They", c: "s", tip: "中文主语是“她”，要用 She 哦！" }
-        ]
-      },
-      {
-        grammar: "情态动词 can + 动词原形",
-        zh: "我的朋友会踢足球。",
-        fan: 2,
-        fanName: "情态胡 · 2番",
-        sentence: "My friend can play football.",
-        tiles: [
-          { t: "My friend", c: "s" },
-          { t: "can play", c: "v" },
-          { t: "football", c: "o" }
-        ],
-        decoys: [
-          { t: "can plays", c: "v", tip: "诈胡！情态动词 can 后面必须接动词原形 play！" },
-          { t: "playing", c: "v", tip: "这里表示能力“会踢”，要用 can play！" },
-          { t: "the football", c: "o", tip: "球类运动前面不加定冠词 the 哦！" }
-        ]
-      },
-      {
-        grammar: "There be 句型 · 就近原则",
-        zh: "桌子上有两本书。",
-        fan: 2,
-        fanName: "句型胡 · 2番",
-        sentence: "There are two books on the desk.",
-        tiles: [
-          { t: "There", c: "s" },
-          { t: "are", c: "v" },
-          { t: "two books", c: "o" },
-          { t: "on the desk", c: "a" }
-        ],
-        decoys: [
-          { t: "is", c: "v", tip: "诈胡！two books 是复数，There 后面要用 are！" },
-          { t: "have", c: "v", tip: "诈胡！表示“某地有某物”要用 There be，不能用 There have！" },
-          { t: "two book", c: "o", tip: "two 后面要接复数 books！" }
-        ]
-      }
-    ],
-    junior: [
-      {
-        grammar: "一般过去时 · 过去时间状语",
-        zh: "我们昨天参观了科学博物馆。",
-        fan: 2,
-        fanName: "时态胡 · 2番",
-        sentence: "We visited the science museum yesterday.",
-        tiles: [
-          { t: "We", c: "s" },
-          { t: "visited", c: "v" },
-          { t: "the science museum", c: "o" },
-          { t: "yesterday", c: "a" }
-        ],
-        decoys: [
-          { t: "visit", c: "v", tip: "诈胡！句末有 yesterday，动词必须用过去式 visited！" },
-          { t: "tomorrow", c: "a", tip: "中文是“昨天”，要用 yesterday！" },
-          { t: "will visit", c: "v", tip: "yesterday 是过去时间，不能用将来时 will visit！" }
-        ]
-      },
-      {
-        grammar: "现在完成时 · since/for",
-        zh: "他在这里已经住了五年了。",
-        fan: 3,
-        fanName: "完成胡 · 3番",
-        sentence: "He has lived here for five years.",
-        tiles: [
-          { t: "He", c: "s" },
-          { t: "has lived", c: "v" },
-          { t: "here", c: "o" },
-          { t: "for five years", c: "a" }
-        ],
-        decoys: [
-          { t: "have lived", c: "v", tip: "诈胡！主语 He 是三单，现在完成时助动词要用 has！" },
-          { t: "since five years", c: "a", tip: "诈胡！时间段 five years 前面要用 for，不能用 since！" },
-          { t: "lived", c: "v", tip: "表示持续到现在的状态，要用现在完成时 has lived！" }
-        ]
-      },
-      {
-        grammar: "原因状语从句 · because",
-        zh: "因为下雨，我待在家里。",
-        fan: 4,
-        fanName: "复合句胡 · 4番",
-        sentence: "I stayed at home because it rained.",
-        tiles: [
-          { t: "I", c: "s" },
-          { t: "stayed", c: "v" },
-          { t: "at home", c: "o" },
-          { t: "because", c: "a" },
-          { t: "it rained", c: "o" }
-        ],
-        decoys: [
-          { t: "so", c: "a", tip: "诈胡！英文中 because 和 so 不能混用，这里引导原因要用 because！" },
-          { t: "stay", c: "v", tip: "从句是过去式 rained，主句时态要保持一致用 stayed！" },
-          { t: "because of", c: "a", tip: "诈胡！it rained 是完整句子，要用连词 because 而不是介词短语 because of！" }
-        ]
-      }
-    ],
-    senior: [
-      {
-        grammar: "定语从句 · 关系代词 which/that",
-        zh: "我昨天买的那本书非常有趣。",
-        fan: 5,
-        fanName: "大满贯 · 5番",
-        sentence: "The book that I bought yesterday is very interesting.",
-        tiles: [
-          { t: "The book", c: "s" },
-          { t: "that I bought yesterday", c: "a" },
-          { t: "is", c: "v" },
-          { t: "very interesting", c: "o" }
-        ],
-        decoys: [
-          { t: "what I bought", c: "a", tip: "诈胡！what 不能引导定语从句，修饰 The book 要用 that/which！" },
-          { t: "are", c: "v", tip: "诈胡！主语核心是单数 The book，谓语动词要用 is！" },
-          { t: "interested", c: "o", tip: "修饰物（The book）要用 interesting，interested 修饰人！" }
-        ]
-      },
-      {
-        grammar: "固定搭配 · look forward to doing",
-        zh: "我期待着很快见到你。",
-        fan: 4,
-        fanName: "词组胡 · 4番",
-        sentence: "I look forward to seeing you soon.",
-        tiles: [
-          { t: "I", c: "s" },
-          { t: "look forward to", c: "v" },
-          { t: "seeing you", c: "o" },
-          { t: "soon", c: "a" }
-        ],
-        decoys: [
-          { t: "see you", c: "o", tip: "诈胡！look forward to 中的 to 是介词，后面必须接动名词 seeing！" },
-          { t: "looks forward to", c: "v", tip: "主语是 I，动词用原形 look！" },
-          { t: "yesterday", c: "a", tip: "期待未来发生的事，要用 soon 哦！" }
-        ]
-      },
-      {
-        grammar: "非谓语动词 · It is + adj + to do",
-        zh: "每天学习英语很重要。",
-        fan: 4,
-        fanName: "句型胡 · 4番",
-        sentence: "It is important to learn English every day.",
-        tiles: [
-          { t: "It", c: "s" },
-          { t: "is important", c: "v" },
-          { t: "to learn English", c: "o" },
-          { t: "every day", c: "a" }
-        ],
-        decoys: [
-          { t: "That", c: "s", tip: "诈胡！形式主语只能用 It，不能用 That！" },
-          { t: "learn English", c: "o", tip: "诈胡！It is + adj. 后面要接不定式 to learn！" },
-          { t: "are important", c: "v", tip: "形式主语 It 视为单数，be 动词用 is！" }
-        ]
-      }
-    ]
+  // 36 distinct tiles per stage (9 Subject + 9 Verb + 9 Object + 9 Adverbial) x 4 = 144 tiles
+  const DECKS = {
+    primary: {
+      s: ["I", "You", "He", "She", "We", "They", "My dog", "Tom", "The cat"],
+      v: ["like", "likes", "have", "has", "can play", "go", "goes", "eat", "love"],
+      o: ["apples", "books", "football", "milk", "music", "to school", "cakes", "fish", "games"],
+      a: ["every day", "now", "here", "at home", "in the park", "too", "well", "today", "together"]
+    },
+    junior: {
+      s: ["I", "She", "He", "We", "They", "My friend", "The boy", "Students", "Everyone"],
+      v: ["visited", "has lived", "studied", "enjoyed", "finished", "will visit", "watched", "helped", "built"],
+      o: ["the museum", "English", "the project", "a movie", "homework", "the park", "friends", "a bridge", "stories"],
+      a: ["yesterday", "for 5 years", "already", "carefully", "last week", "happily", "at school", "soon", "because"]
+    },
+    senior: {
+      s: ["Scientists", "The book", "Technology", "We", "Students", "It", "Culture", "Society", "People"],
+      v: ["achieved", "inspires", "is changing", "look forward to", "protects", "requires", "improves", "creates", "values"],
+      o: ["progress", "the world", "knowledge", "success", "nature", "innovation", "harmony", "future", "freedom"],
+      a: ["rapidly", "globally", "effectively", "nowadays", "in history", "forever", "with effort", "significantly", "which"]
+    }
   };
 
+  const SUIT_ORDER = { s: 0, v: 1, o: 2, a: 3 };
   const SUIT_LABEL = { s: "主", v: "谓", o: "宾", a: "状" };
+  const SEATS = [
+    { id: 0, name: "我 (南)", avatar: "🧑‍🎓" },
+    { id: 1, name: "东家 · 小明", avatar: "🤖" },
+    { id: 2, name: "北家 · 豆包", avatar: "🦊" },
+    { id: 3, name: "西家 · 丽丽", avatar: "🐱" }
+  ];
+
   const $ = id => document.getElementById(id);
 
   let stageId = "primary";
-  let roundIdx = 0;
-  let score = 0;
-  let currentHand = null;
-  let handTiles = [];   // player's current tiles
-  let slots = [];       // player's arranged sentence slots
-  let wall = [];        // remaining draw pile
-  let discards = [];    // discarded tiles on table
-  let selectedTileUid = null;
-  let uidCounter = 1;
+  let score = 1000;
+  let roundNum = 1;
+  let wall = [];
+  let hands = [[], [], [], []];
+  let melds = [[], [], [], []]; // each meld: { type: 'chow'|'pong'|'kong', tiles: [...] }
+  let river = [];               // shared table river: { tile, fromSeat }
+  let turn = 0;                 // 0=player, 1=east, 2=north, 3=west
+  let phase = "idle";           // 'player_discard' | 'player_claim' | 'ai_turn' | 'over'
+  let selectedUid = null;
+  let pendingDiscard = null;    // { tile, fromSeat }
+  let aiTimer = null;
+  let uidSeq = 1;
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
+  function shuffle(a) {
+    const arr = a.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
+      [arr[i], arr[j]] = [arr[j], arr[i]];
     }
-    return a;
+    return arr;
   }
 
-  function speakText(text) {
+  function sortHand(h) {
+    h.sort((a, b) => (SUIT_ORDER[a.c] - SUIT_ORDER[b.c]) || a.t.localeCompare(b.t));
+  }
+
+  function speak(text) {
     if (!text) return;
     const accent = localStorage.getItem("wordpop_accent_v1") === "uk" ? "uk" : "us";
     const type = accent === "uk" ? 1 : 2;
@@ -1514,224 +1423,425 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = accent === "uk" ? "en-GB" : "en-US";
-        u.rate = 0.9;
+        u.rate = 0.92;
         window.speechSynthesis.speak(u);
       }
     } catch (e) { /* ignore */ }
   }
 
+  function showToast(msg, isErr) {
+    const el = $("mj-toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "mj-toast " + (isErr ? "err" : "ok");
+    el.classList.remove("hidden");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+  }
+
+  function build144Deck() {
+    const d = DECKS[stageId] || DECKS.primary;
+    const tiles = [];
+    ["s", "v", "o", "a"].forEach(suit => {
+      d[suit].forEach(word => {
+        for (let k = 0; k < 4; k++) {
+          tiles.push({ uid: uidSeq++, t: word, c: suit });
+        }
+      });
+    });
+    return shuffle(tiles); // 36 * 4 = 144 tiles
+  }
+
+  // ---- Grammar & Mahjong hand checkers ----
+  function findGrammarChow(hand, discardTile) {
+    // A grammar chow is a 3-tile sentence core: Subject(s) + Verb(v) + Object(o)
+    const need = ["s", "v", "o"].filter(s => s !== discardTile.c);
+    if (need.length !== 2) return null; // only s/v/o form core S-V-O chow
+    const t1 = hand.find(x => x.c === need[0]);
+    const t2 = hand.find(x => x.c === need[1]);
+    if (t1 && t2) return [t1, t2];
+    return null;
+  }
+
+  function countSame(hand, word) {
+    return hand.filter(x => x.t === word);
+  }
+
+  function findAnKong(hand) {
+    const map = {};
+    for (const tile of hand) {
+      map[tile.t] = (map[tile.t] || 0) + 1;
+      if (map[tile.t] === 4) return tile.t;
+    }
+    return null;
+  }
+
+  // Check if hand + melds can Hu:
+  // Standard simplified English Mahjong Hu:
+  // Either (A) Standard 4 melds (each meld = 3 same OR S+V+O grammar set) + 1 pair,
+  // OR (B) Grammar Grand Slam: at least 2 complete S+V+O sentences + 1 pair in hand+melds.
+  function checkCanHu(hand, seatMelds, extraTile) {
+    const all = extraTile ? hand.concat([extraTile]) : hand.slice();
+    // Try extracting a pair, then greedily/recursively decompose remaining into 3-sets (triplets or S-V-O)
+    const byWord = {};
+    all.forEach(x => { byWord[x.t] = (byWord[x.t] || 0) + 1; });
+    const pairWords = Object.keys(byWord).filter(w => byWord[w] >= 2);
+
+    for (const pw of pairWords) {
+      let rem = all.slice();
+      let removed = 0;
+      rem = rem.filter(x => {
+        if (x.t === pw && removed < 2) { removed++; return false; }
+        return true;
+      });
+      const sets = decomposeSets(rem);
+      if (sets !== null) {
+        // Must have at least 1 grammar sentence (S+V+O) in sets or melds!
+        const allSets = sets.concat(seatMelds.map(m => m.tiles));
+        const hasGrammar = allSets.some(st => {
+          const cs = new Set(st.map(x => x.c));
+          return cs.has("s") && cs.has("v") && cs.has("o");
+        });
+        if (hasGrammar) {
+          const gramSet = allSets.find(st => {
+            const cs = new Set(st.map(x => x.c));
+            return cs.has("s") && cs.has("v") && cs.has("o");
+          });
+          const ordered = ["s", "v", "o"].map(c => gramSet.find(x => x.c === c).t).join(" ");
+          const adv = all.find(x => x.c === "a");
+          const sent = ordered + (adv ? " " + adv.t : "") + ".";
+          const kongs = seatMelds.filter(m => m.type === "kong").length;
+          const fan = 2 + kongs * 2 + (seatMelds.length === 0 ? 1 : 0);
+          return { ok: true, fan, sentence: sent, fanName: kongs ? ("杠上开花 · " + fan + "番") : ("语法吃胡 · " + fan + "番") };
+        }
+      }
+    }
+    return { ok: false };
+  }
+
+  function decomposeSets(tiles) {
+    if (tiles.length === 0) return [];
+    if (tiles.length % 3 !== 0) return null;
+    const first = tiles[0];
+    // Option 1: triplet (3 identical words)
+    const same = tiles.filter(x => x.t === first.t);
+    if (same.length >= 3) {
+      let c = 0;
+      const rest = tiles.filter(x => { if (x.t === first.t && c < 3) { c++; return false; } return true; });
+      const sub = decomposeSets(rest);
+      if (sub !== null) return [same.slice(0, 3)].concat(sub);
+    }
+    // Option 2: S + V + O grammar sequence
+    if (first.c === "s" || first.c === "v" || first.c === "o") {
+      const need = ["s", "v", "o"].filter(s => s !== first.c);
+      const t1 = tiles.find(x => x.c === need[0]);
+      const t2 = tiles.find(x => x.c === need[1]);
+      if (t1 && t2) {
+        const drop = new Set([first.uid, t1.uid, t2.uid]);
+        const rest = tiles.filter(x => !drop.has(x.uid));
+        const sub = decomposeSets(rest);
+        if (sub !== null) return [[first, t1, t2]].concat(sub);
+      }
+    }
+    return null;
+  }
+
+  // ---- Game flow ----
   function openMahjong(stage) {
-    stageId = HANDS[stage] ? stage : "primary";
-    roundIdx = 0;
-    const overlay = $("overlay");
-    if (overlay) overlay.classList.add("hidden");
-    const app = $("app");
-    if (app) app.classList.add("hidden");
+    stageId = DECKS[stage] ? stage : "primary";
+    const overlay = $("overlay"); if (overlay) overlay.classList.add("hidden");
+    const app = $("app"); if (app) app.classList.add("hidden");
     $("mahjong-stage").classList.remove("hidden");
     startRound();
   }
 
   function closeMahjong() {
+    clearTimeout(aiTimer);
     $("mahjong-stage").classList.add("hidden");
-    const app = $("app");
-    if (app) app.classList.remove("hidden");
+    const app = $("app"); if (app) app.classList.remove("hidden");
     if (typeof window.__popMenu === "function") window.__popMenu();
   }
 
   function startRound() {
-    const list = HANDS[stageId] || HANDS.primary;
-    currentHand = list[roundIdx % list.length];
-    slots = [];
-    discards = [];
-    selectedTileUid = null;
+    clearTimeout(aiTimer);
+    wall = build144Deck();
+    hands = [[], [], [], []];
+    melds = [[], [], [], []];
+    river = [];
+    selectedUid = null;
+    pendingDiscard = null;
     $("mj-hu-banner").classList.add("hidden");
-    $("mj-toast").classList.add("hidden");
 
-    // Build tile pool: all needed tiles + decoys
-    const needed = currentHand.tiles.map(x => Object.assign({ uid: uidCounter++, isDecoy: false }, x));
-    const decoys = currentHand.decoys.map(x => Object.assign({ uid: uidCounter++, isDecoy: true }, x));
-    const all = shuffle(needed.concat(decoys));
-
-    // Deal 5 tiles to hand, rest into draw wall (ensure at least 2 decoys or mixed)
-    const handSize = Math.min(5, all.length);
-    handTiles = all.slice(0, handSize);
-    wall = all.slice(handSize);
-    renderTable();
+    // Deal 13 tiles to each of 4 players, plus 1 extra to South (dealer)
+    for (let s = 0; s < 4; s++) {
+      hands[s] = wall.splice(0, 13);
+      sortHand(hands[s]);
+    }
+    const firstDraw = wall.shift();
+    hands[0].push(firstDraw);
+    turn = 0;
+    phase = "player_discard";
+    showToast("新牌局开始！共144张牌，你是庄家请出牌", false);
+    render();
   }
 
-  function showToast(msg, isError) {
-    const t = $("mj-toast");
-    t.textContent = msg;
-    t.className = "mj-toast " + (isError ? "err" : "ok");
-    t.classList.remove("hidden");
-    clearTimeout(t._tid);
-    t._tid = setTimeout(() => t.classList.add("hidden"), 3400);
+  function doDraw(seat) {
+    if (!wall.length) {
+      phase = "over";
+      showToast("流局！144张牌已摸完，点击开始下一局", false);
+      $("mj-hu-fan").textContent = "荒庄流局";
+      $("mj-hu-sent").textContent = "144张牌全部摸完，无人胡牌";
+      $("mj-hu-zh").textContent = "再来一局，试试凑齐「主+谓+宾」语法顺子！";
+      $("mj-hu-banner").classList.remove("hidden");
+      return;
+    }
+    turn = seat;
+    const drawn = wall.shift();
+    hands[seat].push(drawn);
+    if (seat === 0) {
+      phase = "player_discard";
+      speak(drawn.t);
+      render();
+    } else {
+      phase = "ai_turn";
+      render();
+      aiTimer = setTimeout(() => aiAct(seat), 700);
+    }
   }
 
-  function isReadyToHu() {
-    if (!currentHand) return false;
-    const combined = slots.concat(handTiles);
-    return currentHand.tiles.every(req => combined.some(x => x.t === req.t));
+  function aiAct(seat) {
+    if (phase === "over") return;
+    // Check AI self-draw Hu
+    const hu = checkCanHu(hands[seat], melds[seat], null);
+    if (hu.ok) {
+      finishHu(seat, hu, true);
+      return;
+    }
+    // AI discards a tile (prefer adverbial or isolated tile)
+    const h = hands[seat];
+    let idx = h.findIndex(x => x.c === "a");
+    if (idx < 0) idx = Math.floor(Math.random() * h.length);
+    const out = h.splice(idx, 1)[0];
+    sortHand(h);
+    river.push({ tile: out, fromSeat: seat });
+    speak(out.t);
+    onTileDiscarded(out, seat);
   }
 
-  function makeTileEl(tile, extraClass) {
-    const btn = document.createElement("button");
-    btn.className = "mj-tile suit-" + tile.c + (extraClass ? " " + extraClass : "");
-    btn.innerHTML =
-      '<span class="mj-suit">' + (SUIT_LABEL[tile.c] || "词") + '</span>' +
-      '<span class="mj-word">' + tile.t + '</span>';
-    return btn;
+  function onTileDiscarded(tile, fromSeat) {
+    pendingDiscard = { tile, fromSeat };
+    // Check if Player (seat 0) can Hu / Kong / Pong / Chow
+    if (fromSeat !== 0) {
+      const canHu = checkCanHu(hands[0], melds[0], tile).ok;
+      const same = countSame(hands[0], tile.t);
+      const canKong = same.length >= 3;
+      const canPong = same.length >= 2;
+      const canChow = (fromSeat === 3) && !!findGrammarChow(hands[0], tile);
+      if (canHu || canKong || canPong || canChow) {
+        phase = "player_claim";
+        render();
+        return;
+      }
+    }
+    // Otherwise advance to next seat
+    pendingDiscard = null;
+    doDraw((fromSeat + 1) % 4);
   }
 
-  function renderTable() {
+  function finishHu(winnerSeat, huInfo, isSelfDraw) {
+    clearTimeout(aiTimer);
+    phase = "over";
+    const gain = huInfo.fan * 100;
+    if (winnerSeat === 0) score += gain;
+    else score = Math.max(0, score - 100);
+    $("mj-hu-fan").textContent = SEATS[winnerSeat].name + (isSelfDraw ? " 自摸！" : " 吃胡！") + " " + huInfo.fanName;
+    $("mj-hu-sent").textContent = huInfo.sentence;
+    $("mj-hu-zh").textContent = winnerSeat === 0 ? ("赢得 +" + gain + " 金豆！语法组合完美！") : "被对手抢先胡牌啦，再来一局！";
+    $("mj-hu-banner").classList.remove("hidden");
+    speak(huInfo.sentence);
+    render();
+  }
+
+  function makeTileEl(tile, cls) {
+    const b = document.createElement("button");
+    b.className = "mj-tile suit-" + tile.c + (cls ? " " + cls : "");
+    b.innerHTML = '<span class="mj-suit">' + SUIT_LABEL[tile.c] + '</span><span class="mj-word">' + tile.t + '</span>';
+    return b;
+  }
+
+  function render() {
     const stageNames = { primary: "小学外研", junior: "初中外研", senior: "高中人教" };
-    $("mj-stage-lbl").textContent = stageNames[stageId] + " · 第 " + (roundIdx + 1) + " 局";
+    $("mj-stage-lbl").textContent = stageNames[stageId] + " · 第 " + roundNum + " 局";
     $("mj-score").textContent = score;
     $("mj-wall-cnt").textContent = wall.length;
-    $("mj-grammar").textContent = "本局语法：" + currentHand.grammar;
-    $("mj-zh").textContent = "目标句意：" + currentHand.zh;
 
-    // Discards river
-    const river = $("mj-river");
-    river.innerHTML = "";
-    if (!discards.length) {
-      river.innerHTML = '<span class="mj-river-hint">牌河区 · 选中手牌点“出牌”可换新牌</span>';
-    } else {
-      discards.forEach(tile => {
-        const el = makeTileEl(tile, "mini");
-        el.title = "点击捡回此牌";
-        el.addEventListener("click", () => {
-          discards = discards.filter(x => x.uid !== tile.uid);
-          handTiles.push(tile);
-          speakText(tile.t);
-          renderTable();
-        });
-        river.appendChild(el);
-      });
-    }
-
-    // Sentence slots (where player assembles the sentence)
-    const slotBox = $("mj-slots");
-    slotBox.innerHTML = "";
-    if (!slots.length) {
-      slotBox.innerHTML = '<span class="mj-slot-hint">点击下方手牌按语序放入造句槽，凑齐即可「胡！」</span>';
-    } else {
-      slots.forEach(tile => {
-        const el = makeTileEl(tile, "in-slot");
-        el.addEventListener("click", () => {
-          slots = slots.filter(x => x.uid !== tile.uid);
-          handTiles.push(tile);
-          renderTable();
-        });
-        slotBox.appendChild(el);
-      });
-    }
-
-    // Player hand tiles
-    const handBox = $("mj-hand");
-    handBox.innerHTML = "";
-    handTiles.forEach(tile => {
-      const isSel = selectedTileUid === tile.uid;
-      const el = makeTileEl(tile, isSel ? "selected" : "");
-      el.addEventListener("click", () => {
-        speakText(tile.t);
-        if (selectedTileUid === tile.uid) {
-          // Second click puts tile directly into sentence slot
-          handTiles = handTiles.filter(x => x.uid !== tile.uid);
-          slots.push(tile);
-          selectedTileUid = null;
-        } else {
-          selectedTileUid = tile.uid;
-        }
-        renderTable();
-      });
-      handBox.appendChild(el);
+    // Render 3 AI seats
+    [1, 2, 3].forEach(s => {
+      const box = $("mj-seat-" + s);
+      if (!box) return;
+      box.classList.toggle("active-turn", turn === s && phase !== "over");
+      box.querySelector(".ai-cnt").textContent = hands[s].length + "张";
+      box.querySelector(".ai-melds").textContent = melds[s].length ? ("副露×" + melds[s].length) : "";
     });
 
-    // Ting (ready) indicator & Hu button glow
-    const ting = isReadyToHu();
-    $("mj-ting").classList.toggle("hidden", !ting);
-    $("mj-btn-hu").classList.toggle("glow", slots.length === currentHand.tiles.length);
+    // River (last 18 discards)
+    const rBox = $("mj-river");
+    rBox.innerHTML = "";
+    river.slice(-18).forEach((item, idx, arr) => {
+      const isLatest = pendingDiscard && idx === arr.length - 1;
+      const el = makeTileEl(item.tile, "mini" + (isLatest ? " latest" : ""));
+      rBox.appendChild(el);
+    });
+
+    // Player melds (吃/碰/杠 locked sets)
+    const mBox = $("mj-player-melds");
+    mBox.innerHTML = "";
+    melds[0].forEach(m => {
+      const grp = document.createElement("div");
+      grp.className = "mj-meld-group";
+      const tag = document.createElement("span");
+      tag.className = "mj-meld-tag";
+      tag.textContent = m.type === "chow" ? "吃" : m.type === "pong" ? "碰" : "杠";
+      grp.appendChild(tag);
+      m.tiles.forEach(t => grp.appendChild(makeTileEl(t, "mini")));
+      mBox.appendChild(grp);
+    });
+
+    // Player hand
+    const hBox = $("mj-hand");
+    hBox.innerHTML = "";
+    hands[0].forEach(tile => {
+      const isSel = selectedUid === tile.uid;
+      const el = makeTileEl(tile, isSel ? "selected" : "");
+      el.addEventListener("click", () => {
+        speak(tile.t);
+        if (phase !== "player_discard") return;
+        if (selectedUid === tile.uid) {
+          // Double-click discards directly
+          playerDiscardTile(tile);
+        } else {
+          selectedUid = tile.uid;
+          render();
+        }
+      });
+      hBox.appendChild(el);
+    });
+
+    // Action buttons state
+    const canSelfHu = phase === "player_discard" && checkCanHu(hands[0], melds[0], null).ok;
+    const canAnKong = phase === "player_discard" && !!findAnKong(hands[0]);
+    const pd = pendingDiscard;
+    const canClaimHu = phase === "player_claim" && pd && checkCanHu(hands[0], melds[0], pd.tile).ok;
+    const canClaimKong = phase === "player_claim" && pd && countSame(hands[0], pd.tile.t).length >= 3;
+    const canClaimPong = phase === "player_claim" && pd && countSame(hands[0], pd.tile.t).length >= 2;
+    const canClaimChow = phase === "player_claim" && pd && pd.fromSeat === 3 && !!findGrammarChow(hands[0], pd.tile);
+
+    $("mj-btn-chow").classList.toggle("hidden", !canClaimChow);
+    $("mj-btn-pong").classList.toggle("hidden", !canClaimPong);
+    $("mj-btn-kong").classList.toggle("hidden", !(canClaimKong || canAnKong));
+    $("mj-btn-hu").classList.toggle("hidden", !(canSelfHu || canClaimHu));
+    $("mj-btn-pass").classList.toggle("hidden", phase !== "player_claim");
+    $("mj-btn-discard").classList.toggle("hidden", phase !== "player_discard");
+  }
+
+  function playerDiscardTile(tile) {
+    hands[0] = hands[0].filter(x => x.uid !== tile.uid);
+    sortHand(hands[0]);
+    selectedUid = null;
+    river.push({ tile, fromSeat: 0 });
+    onTileDiscarded(tile, 0);
   }
 
   function bindEvents() {
     $("mj-back").addEventListener("click", closeMahjong);
-
     $("mj-stage-switch").addEventListener("click", () => {
       const order = ["primary", "junior", "senior"];
       stageId = order[(order.indexOf(stageId) + 1) % order.length];
-      roundIdx = 0;
+      roundNum = 1;
       startRound();
     });
 
-    $("mj-btn-put").addEventListener("click", () => {
-      if (!selectedTileUid) { showToast("请先点选一张手牌", true); return; }
-      const tile = handTiles.find(x => x.uid === selectedTileUid);
-      if (!tile) return;
-      handTiles = handTiles.filter(x => x.uid !== tile.uid);
-      slots.push(tile);
-      selectedTileUid = null;
-      renderTable();
-    });
-
     $("mj-btn-discard").addEventListener("click", () => {
-      if (!selectedTileUid) { showToast("请先点选一张不需要的干扰牌再出牌", true); return; }
-      const tile = handTiles.find(x => x.uid === selectedTileUid);
-      if (!tile) return;
-      handTiles = handTiles.filter(x => x.uid !== tile.uid);
-      discards.push(tile);
-      selectedTileUid = null;
-      // Draw a new tile from wall automatically
-      if (wall.length) {
-        const drawn = wall.shift();
-        handTiles.push(drawn);
-        speakText(drawn.t);
-        showToast("摸到新牌：" + drawn.t, false);
-      } else {
-        showToast("牌墙已空，可点击牌河里的牌捡回哦", false);
-      }
-      renderTable();
+      if (phase !== "player_discard") return;
+      const tile = hands[0].find(x => x.uid === selectedUid);
+      if (!tile) { showToast("请先点选一张要打出的牌（双击手牌可直接出牌）", true); return; }
+      playerDiscardTile(tile);
     });
 
-    $("mj-btn-draw").addEventListener("click", () => {
-      if (!wall.length) { showToast("牌墙已经摸完啦！", true); return; }
-      const drawn = wall.shift();
-      handTiles.push(drawn);
-      speakText(drawn.t);
-      showToast("摸到新牌：" + drawn.t, false);
-      renderTable();
+    $("mj-btn-chow").addEventListener("click", () => {
+      if (phase !== "player_claim" || !pendingDiscard) return;
+      const pair = findGrammarChow(hands[0], pendingDiscard.tile);
+      if (!pair) return;
+      const drop = new Set(pair.map(x => x.uid));
+      hands[0] = hands[0].filter(x => !drop.has(x.uid));
+      const set = pair.concat([pendingDiscard.tile]).sort((a, b) => SUIT_ORDER[a.c] - SUIT_ORDER[b.c]);
+      melds[0].push({ type: "chow", tiles: set });
+      river.pop();
+      pendingDiscard = null;
+      turn = 0; phase = "player_discard";
+      const phrase = set.map(x => x.t).join(" ");
+      speak(phrase);
+      showToast("吃！组成语法短语：" + phrase, false);
+      render();
+    });
+
+    $("mj-btn-pong").addEventListener("click", () => {
+      if (phase !== "player_claim" || !pendingDiscard) return;
+      const same = countSame(hands[0], pendingDiscard.tile.t).slice(0, 2);
+      if (same.length < 2) return;
+      const drop = new Set(same.map(x => x.uid));
+      hands[0] = hands[0].filter(x => !drop.has(x.uid));
+      melds[0].push({ type: "pong", tiles: same.concat([pendingDiscard.tile]) });
+      river.pop();
+      pendingDiscard = null;
+      turn = 0; phase = "player_discard";
+      speak(same[0].t);
+      showToast("碰！" + same[0].t + " ×3，请打出一张牌", false);
+      render();
+    });
+
+    $("mj-btn-kong").addEventListener("click", () => {
+      if (phase === "player_claim" && pendingDiscard) {
+        const same = countSame(hands[0], pendingDiscard.tile.t).slice(0, 3);
+        if (same.length < 3) return;
+        const drop = new Set(same.map(x => x.uid));
+        hands[0] = hands[0].filter(x => !drop.has(x.uid));
+        melds[0].push({ type: "kong", tiles: same.concat([pendingDiscard.tile]) });
+        river.pop();
+        pendingDiscard = null;
+        showToast("明杠！" + same[0].t + " ×4，补摸一张牌！", false);
+        doDraw(0);
+      } else if (phase === "player_discard") {
+        const w = findAnKong(hands[0]);
+        if (!w) return;
+        const same = countSame(hands[0], w).slice(0, 4);
+        const drop = new Set(same.map(x => x.uid));
+        hands[0] = hands[0].filter(x => !drop.has(x.uid));
+        melds[0].push({ type: "kong", tiles: same });
+        showToast("暗杠！" + w + " ×4，补摸一张牌！", false);
+        doDraw(0);
+      }
     });
 
     $("mj-btn-hu").addEventListener("click", () => {
-      if (!slots.length) { showToast("请先把手牌按顺序放入造句槽！", true); return; }
-      // Check if any decoy is in slots -> give specific grammar correction!
-      const bad = slots.find(x => x.isDecoy);
-      if (bad) {
-        showToast(bad.tip || ("诈胡！「" + bad.t + "」不符合本局语法哦！"), true);
-        return;
+      if (phase === "player_claim" && pendingDiscard) {
+        const res = checkCanHu(hands[0], melds[0], pendingDiscard.tile);
+        if (res.ok) finishHu(0, res, false);
+      } else if (phase === "player_discard") {
+        const res = checkCanHu(hands[0], melds[0], null);
+        if (res.ok) finishHu(0, res, true);
       }
-      if (slots.length !== currentHand.tiles.length) {
-        showToast("还差 " + (currentHand.tiles.length - slots.length) + " 张牌才能成句，先摸牌或补齐哦！", true);
-        return;
-      }
-      const exact = currentHand.tiles.every((req, i) => slots[i] && slots[i].t === req.t);
-      if (!exact) {
-        showToast("牌都对了，但语序不对！提示：按 蓝(主) → 红(谓) → 绿(宾) → 黄(状) 排列", true);
-        return;
-      }
-      // WIN (HU!)
-      const gain = currentHand.fan * 100;
-      score += gain;
-      $("mj-score").textContent = score;
-      $("mj-hu-fan").textContent = currentHand.fanName + "  +" + gain + "分";
-      $("mj-hu-sent").textContent = currentHand.sentence;
-      $("mj-hu-zh").textContent = currentHand.zh;
-      $("mj-hu-banner").classList.remove("hidden");
-      speakText(currentHand.sentence);
+    });
+
+    $("mj-btn-pass").addEventListener("click", () => {
+      if (phase !== "player_claim" || !pendingDiscard) return;
+      const next = (pendingDiscard.fromSeat + 1) % 4;
+      pendingDiscard = null;
+      doDraw(next);
     });
 
     $("mj-hu-next").addEventListener("click", () => {
-      roundIdx++;
+      roundNum++;
       startRound();
     });
   }
