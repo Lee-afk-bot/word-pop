@@ -1377,10 +1377,25 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     studyIndex = 0; inStudy = true;
     el.ovTitle.textContent = "STUDY TIME";
     el.ovText.textContent = "Remember the spelling, sounds and meaning. They will be scrambled next.";
+    el.levelPicker.classList.add("hidden");
+    updatePlayerBar(false);
     el.studyCard.classList.remove("hidden");
     el.studyProgress.classList.remove("hidden");
     showStudyCard();
     el.overlay.classList.remove("hidden");
+    el.ovBtn.onclick = () => {
+      if (studyIndex < targets.length - 1) {
+        studyIndex++;
+        showStudyCard();
+      } else {
+        inStudy = false;
+        el.studyCard.classList.add("hidden");
+        el.studyProgress.classList.add("hidden");
+        el.ovBack.classList.add("hidden");
+        el.overlay.classList.add("hidden");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+    };
   }
 
   function startLevel(i) {
