@@ -1608,6 +1608,11 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     const app = $("app"); if (app) app.classList.add("hidden");
     $("mahjong-stage").classList.remove("hidden");
     startRound();
+    if (!localStorage.getItem("wordpop_mj_rules_seen_v1")) {
+      const m = $("mj-rules-modal");
+      if (m) m.classList.remove("hidden");
+      try { localStorage.setItem("wordpop_mj_rules_seen_v1", "1"); } catch (e) { /* ignore */ }
+    }
   }
 
   function closeMahjong() {
