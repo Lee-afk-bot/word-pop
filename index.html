@@ -344,6 +344,18 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
 .lpu-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lpu-cnt { font-size: 11px; opacity: 0.75; white-space: nowrap; }
 
+/* UX polish: unit star badges, hint highlight pulse, tactile button feedback */
+.lpu-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.lpu-stars { color: #ffd166; font-size: 12px; letter-spacing: 1px; }
+.lp-unit-btn.cleared { border-color: rgba(126, 242, 157, 0.45); background: rgba(126, 242, 157, 0.08); }
+.hint-btn { background: rgba(255, 209, 102, 0.18); border-color: rgba(255, 209, 102, 0.5); color: #ffd166; }
+@keyframes hintPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.85); transform: scale(1); }
+  50% { box-shadow: 0 0 0 8px rgba(255, 209, 102, 0); transform: scale(1.12); background: #ffd166; color: #111827; }
+}
+.tile.hint-pulse { animation: hintPulse 0.6s ease-in-out 2; z-index: 2; }
+button:active { transform: scale(0.96); transition: transform 0.08s ease; }
+
 </style>
 </head>
 <body>
@@ -444,6 +456,7 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
 
 <div id="app">
   <header class="hud">
+    <button id="hud-home" class="accent-btn" title="Back to unit menu">🏠</button>
     <div class="hud-cell"><span class="lbl">UNIT</span><span id="hud-level" class="val">1</span></div>
     <div class="hud-cell grade"><span class="lbl">BOOK</span><span id="hud-grade" class="val">3A</span></div>
     <div class="hud-cell"><span class="lbl">SCORE</span><span id="hud-score" class="val">0</span></div>
@@ -467,6 +480,7 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
   <section class="tray" id="tray">
     <div id="tray-word" class="tray-word">&nbsp;</div>
     <div class="tray-btns">
+      <button id="btn-hint" class="mini-btn hint-btn" title="Highlight next letter & speak">💡 HINT</button>
       <button id="btn-clear" class="mini-btn">CLEAR</button>
     </div>
   </section>
@@ -1486,6 +1500,7 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       "  Best streak " + bestStreak + "  Mistakes " + wrongCount;
     const achText = newAch.length ? "  Achievement unlocked: " + newAch.map(x => x.name).join(", ") : "";
     if (activeTbUnit) {
+      saveUnitStar(activeTbUnit.id, earned);
       const idx = FLAT_TB_UNITS.findIndex(u => u.id === activeTbUnit.id);
       const nextU = idx >= 0 && idx < FLAT_TB_UNITS.length - 1 ? FLAT_TB_UNITS[idx + 1] : null;
       if (nextU) {
@@ -1548,6 +1563,15 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
   const FLAT_TB_UNITS = [];
   TEXTBOOKS.forEach(st => st.books.forEach(bk => bk.units.forEach(u => FLAT_TB_UNITS.push(u))));
   const TB_PROG_KEY = "wordpop_tb_unit_v1";
+  const TB_STARS_KEY = "wordpop_unit_stars_v1";
+  function loadUnitStars() {
+    try { return JSON.parse(localStorage.getItem(TB_STARS_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function saveUnitStar(unitId, s) {
+    const all = loadUnitStars();
+    all[unitId] = Math.max(all[unitId] || 0, s);
+    try { localStorage.setItem(TB_STARS_KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
+  }
   let activeTbUnit = null;
   let pickerStageId = TEXTBOOKS[0] ? TEXTBOOKS[0].id : "primary";
   let pickerBookId = (TEXTBOOKS[0] && TEXTBOOKS[0].books[0]) ? TEXTBOOKS[0].books[0].id : "";
@@ -1632,10 +1656,13 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     });
 
     if (curBook) {
+      const unitStars = loadUnitStars();
       curBook.units.forEach(u => {
         const b = document.createElement("button");
-        b.className = "lp-unit-btn";
-        b.innerHTML = '<span class="lpu-title">' + u.title + '</span><span class="lpu-cnt">' + u.words.length + ' 词</span>';
+        const st = unitStars[u.id] || 0;
+        const badge = st > 0 ? '<span class="lpu-stars">' + "★".repeat(st) + "☆".repeat(3 - st) + '</span>' : '';
+        b.className = "lp-unit-btn" + (st > 0 ? " cleared" : "");
+        b.innerHTML = '<span class="lpu-title">' + u.title + '</span><span class="lpu-right">' + badge + '<span class="lpu-cnt">' + u.words.length + ' 词</span></span>';
         b.addEventListener("click", () => {
           el.overlay.classList.add("hidden");
           totalScore = 0; startTextbookUnit(u);
@@ -1704,6 +1731,78 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       else startLevel(0);
     };
   }
+
+  // ---- UX polish: Home button, Hint button, Keyboard shortcuts ----
+  const homeBtn = document.getElementById("hud-home");
+  if (homeBtn) {
+    homeBtn.addEventListener("click", () => {
+      stopTimer();
+      inStudy = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      showMainMenu();
+    });
+  }
+
+  const hintBtn = document.getElementById("btn-hint");
+  if (hintBtn) {
+    hintBtn.addEventListener("click", () => {
+      if (busy || phase !== "spell") return;
+      const curStr = picked.map(p => grid[p.r][p.c].letter).join("").toLowerCase();
+      let target = targets.find(t => !t.done && t.word.toLowerCase().startsWith(curStr));
+      if (!target) {
+        picked = []; render(); updateTray();
+        target = targets.find(t => !t.done);
+      }
+      if (!target) return;
+      speak(target.word);
+      const nextChar = target.word[picked.length];
+      if (!nextChar) return;
+      const want = nextChar.toUpperCase();
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] && grid[r][c].letter === want && !picked.some(p => p.r === r && p.c === c)) {
+            const tile = boardEl.querySelector(`.tile[data-r="${r}"][data-c="${c}"]`);
+            if (tile) {
+              tile.classList.remove("hint-pulse");
+              void tile.offsetWidth;
+              tile.classList.add("hint-pulse");
+              setTimeout(() => tile.classList.remove("hint-pulse"), 1200);
+            }
+            return;
+          }
+        }
+      }
+    });
+  }
+
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (!el.overlay.classList.contains("hidden")) {
+      if (inStudy) {
+        if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") { e.preventDefault(); el.ovBtn.click(); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); el.ovBack.click(); }
+        else if (e.key.toLowerCase() === "r") { speak(el.ovWord.textContent); }
+      }
+      return;
+    }
+    if (phase !== "spell" || busy) return;
+    if (e.key === "Backspace" && picked.length) {
+      e.preventDefault(); picked.pop(); render(); updateTray();
+    } else if (e.key === "Escape" && picked.length) {
+      e.preventDefault(); picked = []; render(); updateTray();
+    } else if (/^[a-zA-Z]$/.test(e.key)) {
+      const want = e.key.toUpperCase();
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] && grid[r][c].letter === want && !picked.some(p => p.r === r && p.c === c)) {
+            handleTile(r, c);
+            return;
+          }
+        }
+      }
+    }
+  });
 
   // No login required by default: go straight to menu, with optional login in player bar.
   const authOverlay = document.getElementById("auth-overlay");
