@@ -1152,6 +1152,18 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
   </div>
 </div>
 
+<div id="prestudy-overlay" class="overlay hidden">
+  <div class="panel mistake-panel">
+    <h1 id="ps-title">📖 赛前预习单词表</h1>
+    <p class="auth-note">先快速浏览并点击朗读本模式核心词汇，记好了再开玩！</p>
+    <div id="ps-list" class="mistake-list"></div>
+    <div class="btn-row">
+      <button id="ps-start" class="btn">我记好了，开始游戏！</button>
+      <button id="ps-cancel" class="btn btn-ghost">返回</button>
+    </div>
+  </div>
+</div>
+
 <div id="mistake-overlay" class="overlay hidden">
   <div class="panel mistake-panel">
     <h1>📕 错题本</h1>
@@ -4066,14 +4078,59 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     startUnit({ name: "错词清零专场", words: keys.slice(0, 12) });
   });
 
+  function openPreStudy(title, words, onStart) {
+    const ov = document.getElementById("prestudy-overlay");
+    const listEl = document.getElementById("ps-list");
+    const titleEl = document.getElementById("ps-title");
+    const startBtn = document.getElementById("ps-start");
+    const cancelBtn = document.getElementById("ps-cancel");
+    if (!ov || !listEl) { onStart(); return; }
+    el.overlay.classList.add("hidden");
+    titleEl.textContent = "📖 " + title + " · 赛前预习";
+    listEl.innerHTML = "";
+    words.forEach(item => {
+      const w = typeof item === "string" ? item : item.w;
+      const info = INFO[w.toLowerCase()] || {};
+      const zh = (typeof item === "object" && item.zh) ? item.zh : (info.meaning || "");
+      const row = document.createElement("button");
+      row.className = "mistake-row";
+      row.innerHTML = '<span class="mk-w">' + w + ' 🔊</span><span class="mk-m">' + zh + '</span>';
+      row.addEventListener("click", () => speak(w));
+      listEl.appendChild(row);
+    });
+    ov.classList.remove("hidden");
+    startBtn.onclick = () => { ov.classList.add("hidden"); onStart(); };
+    cancelBtn.onclick = () => { ov.classList.add("hidden"); showMainMenu(); };
+  }
+
+  function stageSampleWords(stId, limit) {
+    const tbs = window.TEXTBOOKS || [];
+    const st = tbs.find(s => s.id === stId) || tbs[0];
+    const out = [];
+    if (st) st.books.forEach(b => b.units.forEach(u => u.words.forEach(w => { if (out.length < limit) out.push(w); })));
+    return out;
+  }
+
   const mjEntry = document.getElementById("menu-mahjong");
-  if (mjEntry) mjEntry.addEventListener("click", () => { if (window.Mahjong) window.Mahjong.open(pickerStageId || "primary"); });
+  if (mjEntry) mjEntry.addEventListener("click", () => {
+    const st = pickerStageId || "primary";
+    openPreStudy("英文麻将", stageSampleWords(st, 16), () => { if (window.Mahjong) window.Mahjong.open(st); });
+  });
   const ddzEntry = document.getElementById("menu-ddz");
-  if (ddzEntry) ddzEntry.addEventListener("click", () => { if (window.DouDizhu) window.DouDizhu.open(pickerStageId || "primary"); });
+  if (ddzEntry) ddzEntry.addEventListener("click", () => {
+    const st = pickerStageId || "primary";
+    openPreStudy("英语斗地主", stageSampleWords(st, 16), () => { if (window.DouDizhu) window.DouDizhu.open(st); });
+  });
   const spyEntry = document.getElementById("menu-spy");
-  if (spyEntry) spyEntry.addEventListener("click", () => { if (window.SpyGame) window.SpyGame.open(pickerStageId || "primary"); });
+  if (spyEntry) spyEntry.addEventListener("click", () => {
+    const st = pickerStageId || "primary";
+    openPreStudy("找出卧底词", stageSampleWords(st, 16), () => { if (window.SpyGame) window.SpyGame.open(st); });
+  });
   const snkEntry = document.getElementById("menu-snake");
-  if (snkEntry) snkEntry.addEventListener("click", () => { if (window.SnakeGame) window.SnakeGame.open(pickerStageId || "primary"); });
+  if (snkEntry) snkEntry.addEventListener("click", () => {
+    const st = pickerStageId || "primary";
+    openPreStudy("单词贪吃蛇", stageSampleWords(st, 16), () => { if (window.SnakeGame) window.SnakeGame.open(st); });
+  });
 
   // No login required by default: go straight to menu, with optional login in player bar.
   const authOverlay = document.getElementById("auth-overlay");
