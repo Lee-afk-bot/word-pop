@@ -224,6 +224,42 @@ body[data-theme="senior"] .mcard.sel{ outline:2px solid #7fd6ea; }
 body[data-theme="senior"] .mcard.en{ background:#274b63; }
 body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
 
+/* Player status bar & Leaderboard */
+.player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+.player-name { font-weight: 700; opacity: 0.9; }
+.t-ranklist {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: 34px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+.rank-pos { font-weight: 800; color: #ffd166; }
+.rank-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-meta { opacity: 0.75; font-size: 12px; }
+.rank-score { font-weight: 800; color: #7ef29d; }
+
 </style>
 </head>
 <body>
@@ -245,6 +281,7 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
     <div id="auth-error" class="auth-error hidden"></div>
     <div class="btn-row">
       <button id="auth-submit" class="btn">LOG IN</button>
+      <button id="auth-guest" class="btn btn-ghost">GUEST</button>
     </div>
     <p class="auth-note">Stored only on this device. Pick a name and password you can remember.</p>
     <button id="teacher-entry" class="link-btn">I'm a teacher</button>
@@ -307,7 +344,11 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
         <div id="u-list" class="u-list"></div>
       </div>
       <div class="tpane hidden" data-pane="ranks">
-        <p class="tpane-note">Leaderboard arrives with the cloud sync step.</p>
+        <div id="t-ranklist" class="t-ranklist"></div>
+        <div class="btn-row">
+          <button id="t-sync-export" class="btn">EXPORT BACKUP</button>
+          <button id="t-rank-clear" class="btn btn-ghost">CLEAR</button>
+        </div>
       </div>
 
       <div class="btn-row teacher-exit">
@@ -348,6 +389,10 @@ body[data-theme="senior"] .mcard.zh{ background:#2a5550; }
 
 <div id="overlay" class="overlay hidden">
   <div class="panel">
+    <div id="player-bar" class="player-bar hidden">
+      <span id="player-name" class="player-name">Guest</span>
+      <button id="player-auth-btn" class="link-btn">Log in</button>
+    </div>
     <h1 id="ov-title">WORD POP</h1>
     <div id="study-card" class="study-card hidden">
       <div class="sc-top">
@@ -383,7 +428,7 @@ window.GAME_DATA = {"levels":[{"level":1,"grade":"Grade 1-2","stage":"primary","
 
 </script>
 <script>
-window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/","pos":"art.","meaning":"一（个、件…）"},{"w":"about","phonetic_uk":"/əˈbaʊt/","phonetic_us":"/əˈbaʊt/","pos":"prep.; adv.","meaning":"关于；大约"},{"w":"after","phonetic_uk":"/ˈɑːftə(r)/","phonetic_us":"/ˈæftər/","pos":"prep.; conj.","meaning":"在…之后"},{"w":"again","phonetic_uk":"/əˈɡen/","phonetic_us":"/əˈɡen/","pos":"adv.","meaning":"再；又"},{"w":"age","phonetic_uk":"/eɪdʒ/","phonetic_us":"/eɪdʒ/","pos":"n.","meaning":"年龄；年纪"},{"w":"air","phonetic_uk":"/eə(r)/","phonetic_us":"/er/","pos":"n.","meaning":"空气；空中"},{"w":"all","phonetic_uk":"/ɔːl/","phonetic_us":"/ɔːl/","pos":"adj.; pron.","meaning":"所有的；全部"},{"w":"also","phonetic_uk":"/ˈɔːlsəʊ/","phonetic_us":"/ˈɔːlsoʊ/","pos":"adv.","meaning":"也；而且"},{"w":"and","phonetic_uk":"/ænd; ənd/","phonetic_us":"/ænd; ənd/","pos":"conj.","meaning":"和；及；与"},{"w":"animal","phonetic_uk":"/ˈænɪml/","phonetic_us":"/ˈænɪml/","pos":"n.","meaning":"动物"},{"w":"apple","phonetic_uk":"/ˈæpl/","phonetic_us":"/ˈæpl/","pos":"n.","meaning":"苹果"},{"w":"art","phonetic_uk":"/ɑːt/","phonetic_us":"/ɑːrt/","pos":"n.","meaning":"艺术；美术"},{"w":"ask","phonetic_uk":"/ɑːsk/","phonetic_us":"/æsk/","pos":"v.","meaning":"问；询问；要求"},{"w":"aunt","phonetic_uk":"/ɑːnt/","phonetic_us":"/ænt/","pos":"n.","meaning":"姑母；姨母；舅母"},{"w":"baby","phonetic_uk":"/ˈbeɪbi/","phonetic_us":"/ˈbeɪbi/","pos":"n.","meaning":"婴儿；宝贝"},{"w":"back","phonetic_uk":"/bæk/","phonetic_us":"/bæk/","pos":"n.; adv.","meaning":"背部；向后；回"},{"w":"bad","phonetic_uk":"/bæd/","phonetic_us":"/bæd/","pos":"adj.","meaning":"坏的；糟糕的"},{"w":"bag","phonetic_uk":"/bæɡ/","phonetic_us":"/bæɡ/","pos":"n.","meaning":"包；袋子"},{"w":"ball","phonetic_uk":"/bɔːl/","phonetic_us":"/bɔːl/","pos":"n.","meaning":"球"},{"w":"basketball","phonetic_uk":"/ˈbɑːskɪtbɔːl/","phonetic_us":"/ˈbæskɪtbɔːl/","pos":"n.","meaning":"篮球（运动）"},{"w":"be","phonetic_uk":"/biː; bɪ/","phonetic_us":"/biː; bɪ/","pos":"v.","meaning":"是；存在"},{"w":"beach","phonetic_uk":"/biːtʃ/","phonetic_us":"/biːtʃ/","pos":"n.","meaning":"海滩；沙滩"},{"w":"bear","phonetic_uk":"/beə(r)/","phonetic_us":"/ber/","pos":"n.","meaning":"熊"},{"w":"beautiful","phonetic_uk":"/ˈbjuːtɪfl/","phonetic_us":"/ˈbjuːtɪfl/","pos":"adj.","meaning":"美丽的；漂亮的"},{"w":"bed","phonetic_uk":"/bed/","phonetic_us":"/bed/","pos":"n.","meaning":"床"},{"w":"bee","phonetic_uk":"/biː/","phonetic_us":"/biː/","pos":"n.","meaning":"蜜蜂"},{"w":"before","phonetic_uk":"/bɪˈfɔː(r)/","phonetic_us":"/bɪˈfɔːr/","pos":"prep.; conj.","meaning":"在…之前"},{"w":"begin","phonetic_uk":"/bɪˈɡɪn/","phonetic_us":"/bɪˈɡɪn/","pos":"v.","meaning":"开始；着手"},{"w":"behind","phonetic_uk":"/bɪˈhaɪnd/","phonetic_us":"/bɪˈhaɪnd/","pos":"prep.","meaning":"在…后面"},{"w":"beside","phonetic_uk":"/bɪˈsaɪd/","phonetic_us":"/bɪˈsaɪd/","pos":"prep.","meaning":"在…旁边"},{"w":"best","phonetic_uk":"/best/","phonetic_us":"/best/","pos":"adj.; adv.","meaning":"最好的（地）"},{"w":"big","phonetic_uk":"/bɪɡ/","phonetic_us":"/bɪɡ/","pos":"adj.","meaning":"大的"},{"w":"bike","phonetic_uk":"/baɪk/","phonetic_us":"/baɪk/","pos":"n.","meaning":"自行车"},{"w":"bird","phonetic_uk":"/bɜːd/","phonetic_us":"/bɜːrd/","pos":"n.","meaning":"鸟"},{"w":"black","phonetic_uk":"/blæk/","phonetic_us":"/blæk/","pos":"adj.; n.","meaning":"黑色的；黑色"},{"w":"blackboard","phonetic_uk":"/ˈblækbɔːd/","phonetic_us":"/ˈblækbɔːrd/","pos":"n.","meaning":"黑板"},{"w":"blue","phonetic_uk":"/bluː/","phonetic_us":"/bluː/","pos":"adj.; n.","meaning":"蓝色的；蓝色"},{"w":"boat","phonetic_uk":"/bəʊt/","phonetic_us":"/boʊt/","pos":"n.","meaning":"小船；舟"},{"w":"body","phonetic_uk":"/ˈbɒdi/","phonetic_us":"/ˈbɑːdi/","pos":"n.","meaning":"身体"},{"w":"book","phonetic_uk":"/bʊk/","phonetic_us":"/bʊk/","pos":"n.; v.","meaning":"书；预订"},{"w":"box","phonetic_uk":"/bɒks/","phonetic_us":"/bɑːks/","pos":"n.; v.","meaning":"盒；箱；拳击"},{"w":"boy","phonetic_uk":"/bɔɪ/","phonetic_us":"/bɔɪ/","pos":"n.","meaning":"男孩"},{"w":"bread","phonetic_uk":"/bred/","phonetic_us":"/bred/","pos":"n.","meaning":"面包"},{"w":"breakfast","phonetic_uk":"/ˈbrekfəst/","phonetic_us":"/ˈbrekfəst/","pos":"n.","meaning":"早餐"},{"w":"brother","phonetic_uk":"/ˈbrʌðə(r)/","phonetic_us":"/ˈbrʌðər/","pos":"n.","meaning":"兄弟"},{"w":"brown","phonetic_uk":"/braʊn/","phonetic_us":"/braʊn/","pos":"adj.; n.","meaning":"棕色的；棕色"},{"w":"bus","phonetic_uk":"/bʌs/","phonetic_us":"/bʌs/","pos":"n.","meaning":"公共汽车"},{"w":"but","phonetic_uk":"/bʌt; bət/","phonetic_us":"/bʌt/","pos":"conj.","meaning":"但是；然而"},{"w":"buy","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"v.","meaning":"买；购买"},{"w":"by","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"prep.; adv.","meaning":"乘；通过；在…旁"},{"w":"cake","phonetic_uk":"/keɪk/","phonetic_us":"/keɪk/","pos":"n.","meaning":"蛋糕"},{"w":"call","phonetic_uk":"/kɔːl/","phonetic_us":"/kɔːl/","pos":"v.; n.","meaning":"呼叫；称呼；打电话"},{"w":"candle","phonetic_uk":"/ˈkændl/","phonetic_us":"/ˈkændl/","pos":"n.","meaning":"蜡烛"},{"w":"candy","phonetic_uk":"/ˈkændi/","phonetic_us":"/ˈkændi/","pos":"n.","meaning":"糖果"},{"w":"car","phonetic_uk":"/kɑː(r)/","phonetic_us":"/kɑːr/","pos":"n.","meaning":"汽车；轿车"},{"w":"card","phonetic_uk":"/kɑːd/","phonetic_us":"/kɑːrd/","pos":"n.","meaning":"卡片；纸牌"},{"w":"careful","phonetic_uk":"/ˈkeəfl/","phonetic_us":"/ˈkerfl/","pos":"adj.","meaning":"小心的；仔细的"},{"w":"cat","phonetic_uk":"/kæt/","phonetic_us":"/kæt/","pos":"n.","meaning":"猫"},{"w":"catch","phonetic_uk":"/kætʃ/","phonetic_us":"/kætʃ/","pos":"v.","meaning":"抓住；接住；赶上"},{"w":"chair","phonetic_uk":"/tʃeə(r)/","phonetic_us":"/tʃer/","pos":"n.","meaning":"椅子"},{"w":"chicken","phonetic_uk":"/ˈtʃɪkɪn/","phonetic_us":"/ˈtʃɪkɪn/","pos":"n.","meaning":"鸡；鸡肉"},{"w":"child","phonetic_uk":"/tʃaɪld/","phonetic_us":"/tʃaɪld/","pos":"n.","meaning":"儿童；小孩"},{"w":"China","phonetic_uk":"/ˈtʃaɪnə/","phonetic_us":"/ˈtʃaɪnə/","pos":"n.","meaning":"中国"},{"w":"chore","phonetic_uk":"/tʃɔː(r)/","phonetic_us":"/tʃɔːr/","pos":"n.","meaning":"家务；杂务"},{"w":"city","phonetic_uk":"/ˈsɪti/","phonetic_us":"/ˈsɪti/","pos":"n.","meaning":"城市"},{"w":"class","phonetic_uk":"/klɑːs/","phonetic_us":"/klæs/","pos":"n.","meaning":"班级；课；阶级"},{"w":"classroom","phonetic_uk":"/ˈklɑːsruːm/","phonetic_us":"/ˈklæsruːm/","pos":"n.","meaning":"教室"},{"w":"clean","phonetic_uk":"/kliːn/","phonetic_us":"/kliːn/","pos":"adj.; v.","meaning":"干净的；打扫"},{"w":"clever","phonetic_uk":"/ˈklevə(r)/","phonetic_us":"/ˈklevər/","pos":"adj.","meaning":"聪明的"},{"w":"clock","phonetic_uk":"/klɒk/","phonetic_us":"/klɑːk/","pos":"n.","meaning":"时钟"},{"w":"close","phonetic_uk":"/kləʊz/","phonetic_us":"/kloʊz/","pos":"v.; adj.","meaning":"关闭；近的"},{"w":"clothes","phonetic_uk":"/kləʊðz/","phonetic_us":"/kloʊðz/","pos":"n.","meaning":"衣服（复数）"},{"w":"cloudy","phonetic_uk":"/ˈklaʊdi/","phonetic_us":"/ˈklaʊdi/","pos":"adj.","meaning":"多云的"},{"w":"cold","phonetic_uk":"/kəʊld/","phonetic_us":"/koʊld/","pos":"adj.; n.","meaning":"寒冷的；感冒"},{"w":"come","phonetic_uk":"/kʌm/","phonetic_us":"/kʌm/","pos":"v.","meaning":"来；来到"},{"w":"cook","phonetic_uk":"/kʊk/","phonetic_us":"/kʊk/","pos":"v.; n.","meaning":"烹调；厨师"},{"w":"cool","phonetic_uk":"/kuːl/","phonetic_us":"/kuːl/","pos":"adj.","meaning":"凉爽的；酷的"},{"w":"cry","phonetic_uk":"/kraɪ/","phonetic_us":"/kraɪ/","pos":"v.; n.","meaning":"哭；喊叫"},{"w":"cut","phonetic_uk":"/kʌt/","phonetic_us":"/kʌt/","pos":"v.; n.","meaning":"切；割；伤口"},{"w":"cute","phonetic_uk":"/kjuːt/","phonetic_us":"/kjuːt/","pos":"adj.","meaning":"可爱的"},{"w":"day","phonetic_uk":"/deɪ/","phonetic_us":"/deɪ/","pos":"n.","meaning":"天；日子；白天"},{"w":"dear","phonetic_uk":"/dɪə(r)/","phonetic_us":"/dɪr/","pos":"adj.","meaning":"亲爱的；昂贵的"},{"w":"desk","phonetic_uk":"/desk/","phonetic_us":"/desk/","pos":"n.","meaning":"书桌；办公桌"},{"w":"difficult","phonetic_uk":"/ˈdɪfɪkəlt/","phonetic_us":"/ˈdɪfɪkəlt/","pos":"adj.","meaning":"困难的"},{"w":"do","phonetic_uk":"/duː; də/","phonetic_us":"/duː; də/","pos":"v.","meaning":"做；干；助动词"},{"w":"doctor","phonetic_uk":"/ˈdɒktə(r)/","phonetic_us":"/ˈdɑːktər/","pos":"n.","meaning":"医生；博士"},{"w":"dog","phonetic_uk":"/dɒɡ/","phonetic_us":"/dɔːɡ/","pos":"n.","meaning":"狗"},{"w":"doll","phonetic_uk":"/dɒl/","phonetic_us":"/dɑːl/","pos":"n.","meaning":"玩偶；洋娃娃"},{"w":"door","phonetic_uk":"/dɔː(r)/","phonetic_us":"/dɔːr/","pos":"n.","meaning":"门"},{"w":"down","phonetic_uk":"/daʊn/","phonetic_us":"/daʊn/","pos":"adv.; prep.","meaning":"向下；沿着"},{"w":"draw","phonetic_uk":"/drɔː/","phonetic_us":"/drɔː/","pos":"v.","meaning":"画；拉；抽"},{"w":"dress","phonetic_uk":"/dres/","phonetic_us":"/dres/","pos":"n.; v.","meaning":"连衣裙；给…穿衣"},{"w":"drink","phonetic_uk":"/drɪŋk/","phonetic_us":"/drɪŋk/","pos":"v.; n.","meaning":"喝；饮料"},{"w":"driver","phonetic_uk":"/ˈdraɪvə(r)/","phonetic_us":"/ˈdraɪvər/","pos":"n.","meaning":"司机；驾驶员"},{"w":"duck","phonetic_uk":"/dʌk/","phonetic_us":"/dʌk/","pos":"n.; v.","meaning":"鸭子；低头"},{"w":"ear","phonetic_uk":"/ɪə(r)/","phonetic_us":"/ɪr/","pos":"n.","meaning":"耳朵"},{"w":"early","phonetic_uk":"/ˈɜːli/","phonetic_us":"/ˈɜːrli/","pos":"adj.; adv.","meaning":"早的（地）"},{"w":"earth","phonetic_uk":"/ɜːθ/","phonetic_us":"/ɜːrθ/","pos":"n.","meaning":"地球；泥土"},{"w":"eat","phonetic_uk":"/iːt/","phonetic_us":"/iːt/","pos":"v.","meaning":"吃"},{"w":"eight","phonetic_uk":"/eɪt/","phonetic_us":"/eɪt/","pos":"num.","meaning":"八"},{"w":"eighth","phonetic_uk":"/eɪtθ/","phonetic_us":"/eɪtθ/","pos":"num.","meaning":"第八"},{"w":"elephant","phonetic_uk":"/ˈelɪfənt/","phonetic_us":"/ˈelɪfənt/","pos":"n.","meaning":"大象"},{"w":"email","phonetic_uk":"/ˈiːmeɪl/","phonetic_us":"/ˈiːmeɪl/","pos":"n.; v.","meaning":"电子邮件；发邮件"},{"w":"English","phonetic_uk":"/ˈɪŋɡlɪʃ/","phonetic_us":"/ˈɪŋɡlɪʃ/","pos":"n.; adj.","meaning":"英语（的）"},{"w":"excited","phonetic_uk":"/ɪkˈsaɪtɪd/","phonetic_us":"/ɪkˈsaɪtɪd/","pos":"adj.","meaning":"兴奋的；激动的"},{"w":"exercise","phonetic_uk":"/ˈeksəsaɪz/","phonetic_us":"/ˈeksərsaɪz/","pos":"n.; v.","meaning":"锻炼；练习"},{"w":"eye","phonetic_uk":"/aɪ/","phonetic_us":"/aɪ/","pos":"n.","meaning":"眼睛"},{"w":"face","phonetic_uk":"/feɪs/","phonetic_us":"/feɪs/","pos":"n.; v.","meaning":"脸；面对"},{"w":"family","phonetic_uk":"/ˈfæməli/","phonetic_us":"/ˈfæməli/","pos":"n.","meaning":"家庭；家人"},{"w":"fan","phonetic_uk":"/fæn/","phonetic_us":"/fæn/","pos":"n.","meaning":"风扇；爱好者"},{"w":"far","phonetic_uk":"/fɑː(r)/","phonetic_us":"/fɑːr/","pos":"adj.; adv.","meaning":"远的（地）"},{"w":"farm","phonetic_uk":"/fɑːm/","phonetic_us":"/fɑːrm/","pos":"n.; v.","meaning":"农场；务农"},{"w":"fast","phonetic_uk":"/fɑːst/","phonetic_us":"/fæst/","pos":"adj.; adv.","meaning":"快的（地）"},{"w":"feel","phonetic_uk":"/fiːl/","phonetic_us":"/fiːl/","pos":"v.; n.","meaning":"感觉；摸"},{"w":"fifth","phonetic_uk":"/fɪfθ/","phonetic_us":"/fɪfθ/","pos":"num.","meaning":"第五"},{"w":"film","phonetic_uk":"/fɪlm/","phonetic_us":"/fɪlm/","pos":"n.; v.","meaning":"电影；拍；胶片"},{"w":"find","phonetic_uk":"/faɪnd/","phonetic_us":"/faɪnd/","pos":"v.","meaning":"找到；发现"},{"w":"fine","phonetic_uk":"/faɪn/","phonetic_us":"/faɪn/","pos":"adj.; n.","meaning":"好的；细的；罚款"},{"w":"fire","phonetic_uk":"/ˈfaɪə(r)/","phonetic_us":"/ˈfaɪər/","pos":"n.; v.","meaning":"火；开火；解雇"}];
+window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/","pos":"art.","meaning":"一（个、件…）"},{"w":"ability","phonetic_uk":"/əˈbɪləti/","phonetic_us":"/əˈbɪləti/","pos":"n.","meaning":"能力；才能"},{"w":"able","phonetic_uk":"/ˈeɪbl/","phonetic_us":"/ˈeɪbl/","pos":"adj.","meaning":"能够的；有能力的"},{"w":"about","phonetic_uk":"/əˈbaʊt/","phonetic_us":"/əˈbaʊt/","pos":"prep.; adv.","meaning":"关于；大约"},{"w":"above","phonetic_uk":"/əˈbʌv/","phonetic_us":"/əˈbʌv/","pos":"prep.; adv.","meaning":"在…上面"},{"w":"abroad","phonetic_uk":"/əˈbrɔːd/","phonetic_us":"/əˈbrɔːd/","pos":"adv.","meaning":"在国外；到国外"},{"w":"absent","phonetic_uk":"/ˈæbsənt/","phonetic_us":"/ˈæbsənt/","pos":"adj.","meaning":"缺席的；不在的"},{"w":"accent","phonetic_uk":"/ˈæksent/","phonetic_us":"/ˈæksent/","pos":"n.","meaning":"口音；重音"},{"w":"accept","phonetic_uk":"/əkˈsept/","phonetic_us":"/əkˈsept/","pos":"v.","meaning":"接受"},{"w":"access","phonetic_uk":"/ˈækses/","phonetic_us":"/ˈækses/","pos":"n.; v.","meaning":"通道；使用权；访问"},{"w":"account","phonetic_uk":"/əˈkaʊnt/","phonetic_us":"/əˈkaʊnt/","pos":"n.; v.","meaning":"账户；描述；解释"},{"w":"accurate","phonetic_uk":"/ˈækjərət/","phonetic_us":"/ˈækjərət/","pos":"adj.","meaning":"精确的；准确的"},{"w":"accuse","phonetic_uk":"/əˈkjuːz/","phonetic_us":"/əˈkjuːz/","pos":"v.","meaning":"指责；控告"},{"w":"achieve","phonetic_uk":"/əˈtʃiːv/","phonetic_us":"/əˈtʃiːv/","pos":"v.","meaning":"达到；实现"},{"w":"acquire","phonetic_uk":"/əˈkwaɪə(r)/","phonetic_us":"/əˈkwaɪər/","pos":"v.","meaning":"获得；习得"},{"w":"across","phonetic_uk":"/əˈkrɒs/","phonetic_us":"/əˈkrɔːs/","pos":"prep.; adv.","meaning":"穿过；横过"},{"w":"action","phonetic_uk":"/ˈækʃn/","phonetic_us":"/ˈækʃn/","pos":"n.","meaning":"行动；行为"},{"w":"active","phonetic_uk":"/ˈæktɪv/","phonetic_us":"/ˈæktɪv/","pos":"adj.","meaning":"积极的；活跃的"},{"w":"actor","phonetic_uk":"/ˈæktə(r)/","phonetic_us":"/ˈæktər/","pos":"n.","meaning":"男演员"},{"w":"adapt","phonetic_uk":"/əˈdæpt/","phonetic_us":"/əˈdæpt/","pos":"v.","meaning":"适应；改编"},{"w":"add","phonetic_uk":"/æd/","phonetic_us":"/æd/","pos":"v.","meaning":"添加；增加"},{"w":"address","phonetic_uk":"/əˈdres/","phonetic_us":"/əˈdres/","pos":"n.","meaning":"地址；住址"},{"w":"adjust","phonetic_uk":"/əˈdʒʌst/","phonetic_us":"/əˈdʒʌst/","pos":"v.","meaning":"调整；适应"},{"w":"admire","phonetic_uk":"/ədˈmaɪə(r)/","phonetic_us":"/ədˈmaɪər/","pos":"v.","meaning":"钦佩；欣赏"},{"w":"admit","phonetic_uk":"/ədˈmɪt/","phonetic_us":"/ədˈmɪt/","pos":"v.","meaning":"承认；准许进入"},{"w":"adopt","phonetic_uk":"/əˈdɒpt/","phonetic_us":"/əˈdɑːpt/","pos":"v.","meaning":"采用；收养"},{"w":"advance","phonetic_uk":"/ədˈvɑːns/","phonetic_us":"/ədˈvæns/","pos":"v.; n.","meaning":"前进；进展"},{"w":"advice","phonetic_uk":"/ədˈvaɪs/","phonetic_us":"/ədˈvaɪs/","pos":"n.","meaning":"建议；忠告"},{"w":"advise","phonetic_uk":"/ədˈvaɪz/","phonetic_us":"/ədˈvaɪz/","pos":"v.","meaning":"建议；劝告"},{"w":"affect","phonetic_uk":"/əˈfekt/","phonetic_us":"/əˈfekt/","pos":"v.","meaning":"影响；感动"},{"w":"afford","phonetic_uk":"/əˈfɔːd/","phonetic_us":"/əˈfɔːrd/","pos":"v.","meaning":"买得起；承担得起"},{"w":"afraid","phonetic_uk":"/əˈfreɪd/","phonetic_us":"/əˈfreɪd/","pos":"adj.","meaning":"害怕的；担心的"},{"w":"after","phonetic_uk":"/ˈɑːftə(r)/","phonetic_us":"/ˈæftər/","pos":"prep.; conj.","meaning":"在…之后"},{"w":"again","phonetic_uk":"/əˈɡen/","phonetic_us":"/əˈɡen/","pos":"adv.","meaning":"再；又"},{"w":"age","phonetic_uk":"/eɪdʒ/","phonetic_us":"/eɪdʒ/","pos":"n.","meaning":"年龄；年纪"},{"w":"agency","phonetic_uk":"/ˈeɪdʒənsi/","phonetic_us":"/ˈeɪdʒənsi/","pos":"n.","meaning":"代理机构；中介"},{"w":"agenda","phonetic_uk":"/əˈdʒendə/","phonetic_us":"/əˈdʒendə/","pos":"n.","meaning":"议程；日程表"},{"w":"agree","phonetic_uk":"/əˈɡriː/","phonetic_us":"/əˈɡriː/","pos":"v.","meaning":"同意；赞成"},{"w":"air","phonetic_uk":"/eə(r)/","phonetic_us":"/er/","pos":"n.","meaning":"空气；空中"},{"w":"alarm","phonetic_uk":"/əˈlɑːm/","phonetic_us":"/əˈlɑːrm/","pos":"n.; v.","meaning":"警报；惊恐"},{"w":"all","phonetic_uk":"/ɔːl/","phonetic_us":"/ɔːl/","pos":"adj.; pron.","meaning":"所有的；全部"},{"w":"allow","phonetic_uk":"/əˈlaʊ/","phonetic_us":"/əˈlaʊ/","pos":"v.","meaning":"允许；准许"},{"w":"almost","phonetic_uk":"/ˈɔːlməʊst/","phonetic_us":"/ˈɔːlmoʊst/","pos":"adv.","meaning":"几乎；差不多"},{"w":"alone","phonetic_uk":"/əˈləʊn/","phonetic_us":"/əˈloʊn/","pos":"adj.; adv.","meaning":"独自的；单独"},{"w":"aloud","phonetic_uk":"/əˈlaʊd/","phonetic_us":"/əˈlaʊd/","pos":"adv.","meaning":"大声地；出声地"},{"w":"also","phonetic_uk":"/ˈɔːlsəʊ/","phonetic_us":"/ˈɔːlsoʊ/","pos":"adv.","meaning":"也；而且"},{"w":"amaze","phonetic_uk":"/əˈmeɪz/","phonetic_us":"/əˈmeɪz/","pos":"v.","meaning":"使惊奇；使惊愕"},{"w":"ambition","phonetic_uk":"/æmˈbɪʃn/","phonetic_us":"/æmˈbɪʃn/","pos":"n.","meaning":"雄心；抱负"},{"w":"among","phonetic_uk":"/əˈmʌŋ/","phonetic_us":"/əˈmʌŋ/","pos":"prep.","meaning":"在…之中"},{"w":"amount","phonetic_uk":"/əˈmaʊnt/","phonetic_us":"/əˈmaʊnt/","pos":"n.; v.","meaning":"数量；总计"},{"w":"amuse","phonetic_uk":"/əˈmjuːz/","phonetic_us":"/əˈmjuːz/","pos":"v.","meaning":"逗乐；娱乐"},{"w":"analyse","phonetic_uk":"/ˈænəlaɪz/","phonetic_us":"/ˈænəlaɪz/","pos":"v.","meaning":"分析；解析"},{"w":"analyze","phonetic_uk":"/ˈænəlaɪz/","phonetic_us":"/ˈænəlaɪz/","pos":"v.","meaning":"分析；解析"},{"w":"anchor","phonetic_uk":"/ˈæŋkə(r)/","phonetic_us":"/ˈæŋkər/","pos":"n.; v.","meaning":"锚；主持人；固定"},{"w":"ancient","phonetic_uk":"/ˈeɪnʃənt/","phonetic_us":"/ˈeɪnʃənt/","pos":"adj.","meaning":"古代的；古老的"},{"w":"and","phonetic_uk":"/ænd; ənd/","phonetic_us":"/ænd; ənd/","pos":"conj.","meaning":"和；及；与"},{"w":"animal","phonetic_uk":"/ˈænɪml/","phonetic_us":"/ˈænɪml/","pos":"n.","meaning":"动物"},{"w":"annual","phonetic_uk":"/ˈænjuəl/","phonetic_us":"/ˈænjuəl/","pos":"adj.","meaning":"每年的；年度的"},{"w":"anxious","phonetic_uk":"/ˈæŋkʃəs/","phonetic_us":"/ˈæŋkʃəs/","pos":"adj.","meaning":"焦虑的；渴望的"},{"w":"appeal","phonetic_uk":"/əˈpiːl/","phonetic_us":"/əˈpiːl/","pos":"v.; n.","meaning":"呼吁；吸引力"},{"w":"appear","phonetic_uk":"/əˈpɪə(r)/","phonetic_us":"/əˈpɪr/","pos":"v.","meaning":"出现；显得"},{"w":"apple","phonetic_uk":"/ˈæpl/","phonetic_us":"/ˈæpl/","pos":"n.","meaning":"苹果"},{"w":"apply","phonetic_uk":"/əˈplaɪ/","phonetic_us":"/əˈplaɪ/","pos":"v.","meaning":"申请；应用"},{"w":"appoint","phonetic_uk":"/əˈpɔɪnt/","phonetic_us":"/əˈpɔɪnt/","pos":"v.","meaning":"任命；约定"},{"w":"approach","phonetic_uk":"/əˈprəʊtʃ/","phonetic_us":"/əˈproʊtʃ/","pos":"v.; n.","meaning":"接近；方法"},{"w":"approve","phonetic_uk":"/əˈpruːv/","phonetic_us":"/əˈpruːv/","pos":"v.","meaning":"赞成；批准"},{"w":"area","phonetic_uk":"/ˈeəriə/","phonetic_us":"/ˈeriə/","pos":"n.","meaning":"地区；面积"},{"w":"argue","phonetic_uk":"/ˈɑːɡjuː/","phonetic_us":"/ˈɑːrɡjuː/","pos":"v.","meaning":"争论；论证"},{"w":"arise","phonetic_uk":"/əˈraɪz/","phonetic_us":"/əˈraɪz/","pos":"v.","meaning":"出现；产生"},{"w":"arrange","phonetic_uk":"/əˈreɪndʒ/","phonetic_us":"/əˈreɪndʒ/","pos":"v.","meaning":"安排；整理"},{"w":"arrest","phonetic_uk":"/əˈrest/","phonetic_us":"/əˈrest/","pos":"v.; n.","meaning":"逮捕；拘留"},{"w":"arrive","phonetic_uk":"/əˈraɪv/","phonetic_us":"/əˈraɪv/","pos":"v.","meaning":"到达；抵达"},{"w":"art","phonetic_uk":"/ɑːt/","phonetic_us":"/ɑːrt/","pos":"n.","meaning":"艺术；美术"},{"w":"ask","phonetic_uk":"/ɑːsk/","phonetic_us":"/æsk/","pos":"v.","meaning":"问；询问；要求"},{"w":"asleep","phonetic_uk":"/əˈsliːp/","phonetic_us":"/əˈsliːp/","pos":"adj.","meaning":"睡着的"},{"w":"aspect","phonetic_uk":"/ˈæspekt/","phonetic_us":"/ˈæspekt/","pos":"n.","meaning":"方面；外观"},{"w":"assess","phonetic_uk":"/əˈses/","phonetic_us":"/əˈses/","pos":"v.","meaning":"评估；评定"},{"w":"assign","phonetic_uk":"/əˈsaɪn/","phonetic_us":"/əˈsaɪn/","pos":"v.","meaning":"分配；指派"},{"w":"assist","phonetic_uk":"/əˈsɪst/","phonetic_us":"/əˈsɪst/","pos":"v.","meaning":"协助；帮助"},{"w":"assume","phonetic_uk":"/əˈsjuːm/","phonetic_us":"/əˈsuːm/","pos":"v.","meaning":"假定；承担"},{"w":"attach","phonetic_uk":"/əˈtætʃ/","phonetic_us":"/əˈtætʃ/","pos":"v.","meaning":"附上；贴上；重视"},{"w":"attempt","phonetic_uk":"/əˈtempt/","phonetic_us":"/əˈtempt/","pos":"v.; n.","meaning":"尝试；企图"},{"w":"attend","phonetic_uk":"/əˈtend/","phonetic_us":"/əˈtend/","pos":"v.","meaning":"参加；出席；照料"},{"w":"attract","phonetic_uk":"/əˈtrækt/","phonetic_us":"/əˈtrækt/","pos":"v.","meaning":"吸引；引起注意"},{"w":"aunt","phonetic_uk":"/ɑːnt/","phonetic_us":"/ænt/","pos":"n.","meaning":"姑母；姨母；舅母"},{"w":"author","phonetic_uk":"/ˈɔːθə(r)/","phonetic_us":"/ˈɔːθər/","pos":"n.","meaning":"作者；作家"},{"w":"avoid","phonetic_uk":"/əˈvɔɪd/","phonetic_us":"/əˈvɔɪd/","pos":"v.","meaning":"避免；避开"},{"w":"awake","phonetic_uk":"/əˈweɪk/","phonetic_us":"/əˈweɪk/","pos":"adj.; v.","meaning":"醒着的；唤醒"},{"w":"award","phonetic_uk":"/əˈwɔːd/","phonetic_us":"/əˈwɔːrd/","pos":"n.; v.","meaning":"奖品；授予"},{"w":"aware","phonetic_uk":"/əˈweə(r)/","phonetic_us":"/əˈwer/","pos":"adj.","meaning":"意识到的；知道的"},{"w":"baby","phonetic_uk":"/ˈbeɪbi/","phonetic_us":"/ˈbeɪbi/","pos":"n.","meaning":"婴儿；宝贝"},{"w":"back","phonetic_uk":"/bæk/","phonetic_us":"/bæk/","pos":"n.; adv.","meaning":"背部；向后；回"},{"w":"bad","phonetic_uk":"/bæd/","phonetic_us":"/bæd/","pos":"adj.","meaning":"坏的；糟糕的"},{"w":"bag","phonetic_uk":"/bæɡ/","phonetic_us":"/bæɡ/","pos":"n.","meaning":"包；袋子"},{"w":"balance","phonetic_uk":"/ˈbæləns/","phonetic_us":"/ˈbæləns/","pos":"n.; v.","meaning":"平衡；天平"},{"w":"ball","phonetic_uk":"/bɔːl/","phonetic_us":"/bɔːl/","pos":"n.","meaning":"球"},{"w":"barrier","phonetic_uk":"/ˈbæriə(r)/","phonetic_us":"/ˈbæriər/","pos":"n.","meaning":"障碍；屏障"},{"w":"basic","phonetic_uk":"/ˈbeɪsɪk/","phonetic_us":"/ˈbeɪsɪk/","pos":"adj.","meaning":"基本的；基础的"},{"w":"basketball","phonetic_uk":"/ˈbɑːskɪtbɔːl/","phonetic_us":"/ˈbæskɪtbɔːl/","pos":"n.","meaning":"篮球（运动）"},{"w":"be","phonetic_uk":"/biː; bɪ/","phonetic_us":"/biː; bɪ/","pos":"v.","meaning":"是；存在"},{"w":"beach","phonetic_uk":"/biːtʃ/","phonetic_us":"/biːtʃ/","pos":"n.","meaning":"海滩；沙滩"},{"w":"bear","phonetic_uk":"/beə(r)/","phonetic_us":"/ber/","pos":"n.","meaning":"熊"},{"w":"beautiful","phonetic_uk":"/ˈbjuːtɪfl/","phonetic_us":"/ˈbjuːtɪfl/","pos":"adj.","meaning":"美丽的；漂亮的"},{"w":"become","phonetic_uk":"/bɪˈkʌm/","phonetic_us":"/bɪˈkʌm/","pos":"v.","meaning":"变得；成为"},{"w":"bed","phonetic_uk":"/bed/","phonetic_us":"/bed/","pos":"n.","meaning":"床"},{"w":"bee","phonetic_uk":"/biː/","phonetic_us":"/biː/","pos":"n.","meaning":"蜜蜂"},{"w":"before","phonetic_uk":"/bɪˈfɔː(r)/","phonetic_us":"/bɪˈfɔːr/","pos":"prep.; conj.","meaning":"在…之前"},{"w":"begin","phonetic_uk":"/bɪˈɡɪn/","phonetic_us":"/bɪˈɡɪn/","pos":"v.","meaning":"开始；着手"},{"w":"behind","phonetic_uk":"/bɪˈhaɪnd/","phonetic_us":"/bɪˈhaɪnd/","pos":"prep.","meaning":"在…后面"},{"w":"believe","phonetic_uk":"/bɪˈliːv/","phonetic_us":"/bɪˈliːv/","pos":"v.","meaning":"相信；认为"},{"w":"belong","phonetic_uk":"/bɪˈlɒŋ/","phonetic_us":"/bɪˈlɔːŋ/","pos":"v.","meaning":"属于"},{"w":"below","phonetic_uk":"/bɪˈləʊ/","phonetic_us":"/bɪˈloʊ/","pos":"prep.; adv.","meaning":"在…下面"},{"w":"benefit","phonetic_uk":"/ˈbenɪfɪt/","phonetic_us":"/ˈbenɪfɪt/","pos":"n.; v.","meaning":"益处；有益于"},{"w":"beside","phonetic_uk":"/bɪˈsaɪd/","phonetic_us":"/bɪˈsaɪd/","pos":"prep.","meaning":"在…旁边"},{"w":"best","phonetic_uk":"/best/","phonetic_us":"/best/","pos":"adj.; adv.","meaning":"最好的（地）"},{"w":"beyond","phonetic_uk":"/bɪˈjɒnd/","phonetic_us":"/bɪˈjɑːnd/","pos":"prep.; adv.","meaning":"超出；在…那边"},{"w":"big","phonetic_uk":"/bɪɡ/","phonetic_us":"/bɪɡ/","pos":"adj.","meaning":"大的"},{"w":"bike","phonetic_uk":"/baɪk/","phonetic_us":"/baɪk/","pos":"n.","meaning":"自行车"},{"w":"bird","phonetic_uk":"/bɜːd/","phonetic_us":"/bɜːrd/","pos":"n.","meaning":"鸟"},{"w":"black","phonetic_uk":"/blæk/","phonetic_us":"/blæk/","pos":"adj.; n.","meaning":"黑色的；黑色"},{"w":"blackboard","phonetic_uk":"/ˈblækbɔːd/","phonetic_us":"/ˈblækbɔːrd/","pos":"n.","meaning":"黑板"},{"w":"blue","phonetic_uk":"/bluː/","phonetic_us":"/bluː/","pos":"adj.; n.","meaning":"蓝色的；蓝色"},{"w":"boat","phonetic_uk":"/bəʊt/","phonetic_us":"/boʊt/","pos":"n.","meaning":"小船；舟"},{"w":"body","phonetic_uk":"/ˈbɒdi/","phonetic_us":"/ˈbɑːdi/","pos":"n.","meaning":"身体"},{"w":"book","phonetic_uk":"/bʊk/","phonetic_us":"/bʊk/","pos":"n.; v.","meaning":"书；预订"},{"w":"borrow","phonetic_uk":"/ˈbɒrəʊ/","phonetic_us":"/ˈbɑːroʊ/","pos":"v.","meaning":"借；借入"},{"w":"box","phonetic_uk":"/bɒks/","phonetic_us":"/bɑːks/","pos":"n.; v.","meaning":"盒；箱；拳击"},{"w":"boy","phonetic_uk":"/bɔɪ/","phonetic_us":"/bɔɪ/","pos":"n.","meaning":"男孩"},{"w":"brave","phonetic_uk":"/breɪv/","phonetic_us":"/breɪv/","pos":"adj.","meaning":"勇敢的"},{"w":"bread","phonetic_uk":"/bred/","phonetic_us":"/bred/","pos":"n.","meaning":"面包"},{"w":"breakfast","phonetic_uk":"/ˈbrekfəst/","phonetic_us":"/ˈbrekfəst/","pos":"n.","meaning":"早餐"},{"w":"bridge","phonetic_uk":"/brɪdʒ/","phonetic_us":"/brɪdʒ/","pos":"n.","meaning":"桥"},{"w":"bright","phonetic_uk":"/braɪt/","phonetic_us":"/braɪt/","pos":"adj.","meaning":"明亮的；聪明的"},{"w":"brother","phonetic_uk":"/ˈbrʌðə(r)/","phonetic_us":"/ˈbrʌðər/","pos":"n.","meaning":"兄弟"},{"w":"brown","phonetic_uk":"/braʊn/","phonetic_us":"/braʊn/","pos":"adj.; n.","meaning":"棕色的；棕色"},{"w":"build","phonetic_uk":"/bɪld/","phonetic_us":"/bɪld/","pos":"v.","meaning":"建造；建筑"},{"w":"bus","phonetic_uk":"/bʌs/","phonetic_us":"/bʌs/","pos":"n.","meaning":"公共汽车"},{"w":"but","phonetic_uk":"/bʌt; bət/","phonetic_us":"/bʌt/","pos":"conj.","meaning":"但是；然而"},{"w":"buy","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"v.","meaning":"买；购买"},{"w":"by","phonetic_uk":"/baɪ/","phonetic_us":"/baɪ/","pos":"prep.; adv.","meaning":"乘；通过；在…旁"},{"w":"cake","phonetic_uk":"/keɪk/","phonetic_us":"/keɪk/","pos":"n.","meaning":"蛋糕"},{"w":"call","phonetic_uk":"/kɔːl/","phonetic_us":"/kɔːl/","pos":"v.; n.","meaning":"呼叫；称呼；打电话"},{"w":"camera","phonetic_uk":"/ˈkæmrə/","phonetic_us":"/ˈkæmrə/","pos":"n.","meaning":"照相机"},{"w":"cancel","phonetic_uk":"/ˈkænsl/","phonetic_us":"/ˈkænsl/","pos":"v.","meaning":"取消"},{"w":"candle","phonetic_uk":"/ˈkændl/","phonetic_us":"/ˈkændl/","pos":"n.","meaning":"蜡烛"},{"w":"candy","phonetic_uk":"/ˈkændi/","phonetic_us":"/ˈkændi/","pos":"n.","meaning":"糖果"},{"w":"car","phonetic_uk":"/kɑː(r)/","phonetic_us":"/kɑːr/","pos":"n.","meaning":"汽车；轿车"},{"w":"card","phonetic_uk":"/kɑːd/","phonetic_us":"/kɑːrd/","pos":"n.","meaning":"卡片；纸牌"},{"w":"careful","phonetic_uk":"/ˈkeəfl/","phonetic_us":"/ˈkerfl/","pos":"adj.","meaning":"小心的；仔细的"},{"w":"cat","phonetic_uk":"/kæt/","phonetic_us":"/kæt/","pos":"n.","meaning":"猫"},{"w":"catch","phonetic_uk":"/kætʃ/","phonetic_us":"/kætʃ/","pos":"v.","meaning":"抓住；接住；赶上"},{"w":"cause","phonetic_uk":"/kɔːz/","phonetic_us":"/kɔːz/","pos":"n.; v.","meaning":"原因；引起"},{"w":"center","phonetic_uk":"/ˈsentə(r)/","phonetic_us":"/ˈsentər/","pos":"n.","meaning":"中心；中央"},{"w":"chair","phonetic_uk":"/tʃeə(r)/","phonetic_us":"/tʃer/","pos":"n.","meaning":"椅子"},{"w":"chance","phonetic_uk":"/tʃɑːns/","phonetic_us":"/tʃæns/","pos":"n.","meaning":"机会；可能性"},{"w":"change","phonetic_uk":"/tʃeɪndʒ/","phonetic_us":"/tʃeɪndʒ/","pos":"v.; n.","meaning":"改变；变化"},{"w":"chicken","phonetic_uk":"/ˈtʃɪkɪn/","phonetic_us":"/ˈtʃɪkɪn/","pos":"n.","meaning":"鸡；鸡肉"},{"w":"child","phonetic_uk":"/tʃaɪld/","phonetic_us":"/tʃaɪld/","pos":"n.","meaning":"儿童；小孩"},{"w":"China","phonetic_uk":"/ˈtʃaɪnə/","phonetic_us":"/ˈtʃaɪnə/","pos":"n.","meaning":"中国"},{"w":"choice","phonetic_uk":"/tʃɔɪs/","phonetic_us":"/tʃɔɪs/","pos":"n.","meaning":"选择"},{"w":"choose","phonetic_uk":"/tʃuːz/","phonetic_us":"/tʃuːz/","pos":"v.","meaning":"选择；挑选"},{"w":"chore","phonetic_uk":"/tʃɔː(r)/","phonetic_us":"/tʃɔːr/","pos":"n.","meaning":"家务；杂务"},{"w":"circle","phonetic_uk":"/ˈsɜːkl/","phonetic_us":"/ˈsɜːrkl/","pos":"n.; v.","meaning":"圆圈；环绕"},{"w":"city","phonetic_uk":"/ˈsɪti/","phonetic_us":"/ˈsɪti/","pos":"n.","meaning":"城市"},{"w":"class","phonetic_uk":"/klɑːs/","phonetic_us":"/klæs/","pos":"n.","meaning":"班级；课；阶级"},{"w":"classroom","phonetic_uk":"/ˈklɑːsruːm/","phonetic_us":"/ˈklæsruːm/","pos":"n.","meaning":"教室"},{"w":"clean","phonetic_uk":"/kliːn/","phonetic_us":"/kliːn/","pos":"adj.; v.","meaning":"干净的；打扫"},{"w":"clear","phonetic_uk":"/klɪə(r)/","phonetic_us":"/klɪr/","pos":"adj.","meaning":"清晰的；晴朗的"},{"w":"clever","phonetic_uk":"/ˈklevə(r)/","phonetic_us":"/ˈklevər/","pos":"adj.","meaning":"聪明的"},{"w":"clock","phonetic_uk":"/klɒk/","phonetic_us":"/klɑːk/","pos":"n.","meaning":"时钟"},{"w":"close","phonetic_uk":"/kləʊz/","phonetic_us":"/kloʊz/","pos":"v.; adj.","meaning":"关闭；近的"},{"w":"clothes","phonetic_uk":"/kləʊðz/","phonetic_us":"/kloʊðz/","pos":"n.","meaning":"衣服（复数）"},{"w":"cloudy","phonetic_uk":"/ˈklaʊdi/","phonetic_us":"/ˈklaʊdi/","pos":"adj.","meaning":"多云的"},{"w":"cold","phonetic_uk":"/kəʊld/","phonetic_us":"/koʊld/","pos":"adj.; n.","meaning":"寒冷的；感冒"},{"w":"come","phonetic_uk":"/kʌm/","phonetic_us":"/kʌm/","pos":"v.","meaning":"来；来到"},{"w":"comprehensive","phonetic_uk":"/ˌkɒmprɪˈhensɪv/","phonetic_us":"/ˌkɒmprɪˈhensɪv/","pos":"adj.","meaning":"全面的；综合的"},{"w":"consequence","phonetic_uk":"/ˈkɒnsɪkwəns/","phonetic_us":"/ˈkɒnsɪkwəns/","pos":"n.","meaning":"后果；结果"},{"w":"controversial","phonetic_uk":"/ˌkɒntrəˈvɜːʃl/","phonetic_us":"/ˌkɒntrəˈvɜːʃl/","pos":"adj.","meaning":"有争议的"},{"w":"cook","phonetic_uk":"/kʊk/","phonetic_us":"/kʊk/","pos":"v.; n.","meaning":"烹调；厨师"},{"w":"cool","phonetic_uk":"/kuːl/","phonetic_us":"/kuːl/","pos":"adj.","meaning":"凉爽的；酷的"},{"w":"cry","phonetic_uk":"/kraɪ/","phonetic_us":"/kraɪ/","pos":"v.; n.","meaning":"哭；喊叫"},{"w":"cut","phonetic_uk":"/kʌt/","phonetic_us":"/kʌt/","pos":"v.; n.","meaning":"切；割；伤口"},{"w":"cute","phonetic_uk":"/kjuːt/","phonetic_us":"/kjuːt/","pos":"adj.","meaning":"可爱的"},{"w":"day","phonetic_uk":"/deɪ/","phonetic_us":"/deɪ/","pos":"n.","meaning":"天；日子；白天"},{"w":"dear","phonetic_uk":"/dɪə(r)/","phonetic_us":"/dɪr/","pos":"adj.","meaning":"亲爱的；昂贵的"},{"w":"decide","phonetic_uk":"/dɪˈsaɪd/","phonetic_us":"/dɪˈsaɪd/","pos":"v.","meaning":"决定；下决心"},{"w":"desk","phonetic_uk":"/desk/","phonetic_us":"/desk/","pos":"n.","meaning":"书桌；办公桌"},{"w":"difficult","phonetic_uk":"/ˈdɪfɪkəlt/","phonetic_us":"/ˈdɪfɪkəlt/","pos":"adj.","meaning":"困难的"},{"w":"do","phonetic_uk":"/duː; də/","phonetic_us":"/duː; də/","pos":"v.","meaning":"做；干；助动词"},{"w":"doctor","phonetic_uk":"/ˈdɒktə(r)/","phonetic_us":"/ˈdɑːktər/","pos":"n.","meaning":"医生；博士"},{"w":"dog","phonetic_uk":"/dɒɡ/","phonetic_us":"/dɔːɡ/","pos":"n.","meaning":"狗"},{"w":"doll","phonetic_uk":"/dɒl/","phonetic_us":"/dɑːl/","pos":"n.","meaning":"玩偶；洋娃娃"},{"w":"door","phonetic_uk":"/dɔː(r)/","phonetic_us":"/dɔːr/","pos":"n.","meaning":"门"},{"w":"down","phonetic_uk":"/daʊn/","phonetic_us":"/daʊn/","pos":"adv.; prep.","meaning":"向下；沿着"},{"w":"draw","phonetic_uk":"/drɔː/","phonetic_us":"/drɔː/","pos":"v.","meaning":"画；拉；抽"},{"w":"dress","phonetic_uk":"/dres/","phonetic_us":"/dres/","pos":"n.; v.","meaning":"连衣裙；给…穿衣"},{"w":"drink","phonetic_uk":"/drɪŋk/","phonetic_us":"/drɪŋk/","pos":"v.; n.","meaning":"喝；饮料"},{"w":"driver","phonetic_uk":"/ˈdraɪvə(r)/","phonetic_us":"/ˈdraɪvər/","pos":"n.","meaning":"司机；驾驶员"},{"w":"duck","phonetic_uk":"/dʌk/","phonetic_us":"/dʌk/","pos":"n.; v.","meaning":"鸭子；低头"},{"w":"ear","phonetic_uk":"/ɪə(r)/","phonetic_us":"/ɪr/","pos":"n.","meaning":"耳朵"},{"w":"early","phonetic_uk":"/ˈɜːli/","phonetic_us":"/ˈɜːrli/","pos":"adj.; adv.","meaning":"早的（地）"},{"w":"earth","phonetic_uk":"/ɜːθ/","phonetic_us":"/ɜːrθ/","pos":"n.","meaning":"地球；泥土"},{"w":"eat","phonetic_uk":"/iːt/","phonetic_us":"/iːt/","pos":"v.","meaning":"吃"},{"w":"eight","phonetic_uk":"/eɪt/","phonetic_us":"/eɪt/","pos":"num.","meaning":"八"},{"w":"eighth","phonetic_uk":"/eɪtθ/","phonetic_us":"/eɪtθ/","pos":"num.","meaning":"第八"},{"w":"elephant","phonetic_uk":"/ˈelɪfənt/","phonetic_us":"/ˈelɪfənt/","pos":"n.","meaning":"大象"},{"w":"email","phonetic_uk":"/ˈiːmeɪl/","phonetic_us":"/ˈiːmeɪl/","pos":"n.; v.","meaning":"电子邮件；发邮件"},{"w":"English","phonetic_uk":"/ˈɪŋɡlɪʃ/","phonetic_us":"/ˈɪŋɡlɪʃ/","pos":"n.; adj.","meaning":"英语（的）"},{"w":"environment","phonetic_uk":"/ɪnˈvaɪrənmənt/","phonetic_us":"/ɪnˈvaɪrənmənt/","pos":"n.","meaning":"环境"},{"w":"excited","phonetic_uk":"/ɪkˈsaɪtɪd/","phonetic_us":"/ɪkˈsaɪtɪd/","pos":"adj.","meaning":"兴奋的；激动的"},{"w":"exercise","phonetic_uk":"/ˈeksəsaɪz/","phonetic_us":"/ˈeksərsaɪz/","pos":"n.; v.","meaning":"锻炼；练习"},{"w":"experience","phonetic_uk":"/ɪkˈspɪəriəns/","phonetic_us":"/ɪkˈspɪəriəns/","pos":"n.","meaning":"经验；经历"},{"w":"eye","phonetic_uk":"/aɪ/","phonetic_us":"/aɪ/","pos":"n.","meaning":"眼睛"},{"w":"face","phonetic_uk":"/feɪs/","phonetic_us":"/feɪs/","pos":"n.; v.","meaning":"脸；面对"},{"w":"family","phonetic_uk":"/ˈfæməli/","phonetic_us":"/ˈfæməli/","pos":"n.","meaning":"家庭；家人"},{"w":"fan","phonetic_uk":"/fæn/","phonetic_us":"/fæn/","pos":"n.","meaning":"风扇；爱好者"},{"w":"far","phonetic_uk":"/fɑː(r)/","phonetic_us":"/fɑːr/","pos":"adj.; adv.","meaning":"远的（地）"},{"w":"farm","phonetic_uk":"/fɑːm/","phonetic_us":"/fɑːrm/","pos":"n.; v.","meaning":"农场；务农"},{"w":"fast","phonetic_uk":"/fɑːst/","phonetic_us":"/fæst/","pos":"adj.; adv.","meaning":"快的（地）"},{"w":"feel","phonetic_uk":"/fiːl/","phonetic_us":"/fiːl/","pos":"v.; n.","meaning":"感觉；摸"},{"w":"fifth","phonetic_uk":"/fɪfθ/","phonetic_us":"/fɪfθ/","pos":"num.","meaning":"第五"},{"w":"film","phonetic_uk":"/fɪlm/","phonetic_us":"/fɪlm/","pos":"n.; v.","meaning":"电影；拍；胶片"},{"w":"find","phonetic_uk":"/faɪnd/","phonetic_us":"/faɪnd/","pos":"v.","meaning":"找到；发现"},{"w":"fine","phonetic_uk":"/faɪn/","phonetic_us":"/faɪn/","pos":"adj.; n.","meaning":"好的；细的；罚款"},{"w":"fire","phonetic_uk":"/ˈfaɪə(r)/","phonetic_us":"/ˈfaɪər/","pos":"n.; v.","meaning":"火；开火；解雇"},{"w":"foreign","phonetic_uk":"/ˈfɒrən/","phonetic_us":"/ˈfɒrən/","pos":"adj.","meaning":"外国的；外来的"},{"w":"go","phonetic_uk":"/ɡəʊ/","phonetic_us":"/ɡəʊ/","pos":"v.","meaning":"去；走"},{"w":"happy","phonetic_uk":"/ˈhæpi/","phonetic_us":"/ˈhæpi/","pos":"adj.","meaning":"快乐的；高兴的"},{"w":"important","phonetic_uk":"/ɪmˈpɔːtnt/","phonetic_us":"/ɪmˈpɔːtnt/","pos":"adj.","meaning":"重要的"},{"w":"improve","phonetic_uk":"/ɪmˈpruːv/","phonetic_us":"/ɪmˈpruːv/","pos":"v.","meaning":"改进；提高"},{"w":"inevitable","phonetic_uk":"/ɪnˈevɪtəbl/","phonetic_us":"/ɪnˈevɪtəbl/","pos":"adj.","meaning":"不可避免的"},{"w":"library","phonetic_uk":"/ˈlaɪbrəri/","phonetic_us":"/ˈlaɪbrəri/","pos":"n.","meaning":"图书馆"},{"w":"mother","phonetic_uk":"/ˈmʌðə(r)/","phonetic_us":"/ˈmʌðə(r)/","pos":"n.","meaning":"母亲；妈妈"},{"w":"perspective","phonetic_uk":"/pəˈspektɪv/","phonetic_us":"/pəˈspektɪv/","pos":"n.","meaning":"观点；视角"},{"w":"phenomenon","phonetic_uk":"/fəˈnɒmɪnən/","phonetic_us":"/fəˈnɒmɪnən/","pos":"n.","meaning":"现象"},{"w":"practice","phonetic_uk":"/ˈpræktɪs/","phonetic_us":"/ˈpræktɪs/","pos":"n./v.","meaning":"练习；实践"},{"w":"red","phonetic_uk":"/red/","phonetic_us":"/red/","pos":"adj.","meaning":"红色的"},{"w":"run","phonetic_uk":"/rʌn/","phonetic_us":"/rʌn/","pos":"v.","meaning":"跑；奔跑"},{"w":"school","phonetic_uk":"/skuːl/","phonetic_us":"/skuːl/","pos":"n.","meaning":"学校"},{"w":"significant","phonetic_uk":"/sɪɡˈnɪfɪkənt/","phonetic_us":"/sɪɡˈnɪfɪkənt/","pos":"adj.","meaning":"重要的；显著的"},{"w":"sophisticated","phonetic_uk":"/səˈfɪstɪkeɪtɪd/","phonetic_us":"/səˈfɪstɪkeɪtɪd/","pos":"adj.","meaning":"复杂精密的；老练的"},{"w":"sustainable","phonetic_uk":"/səˈsteɪnəbl/","phonetic_us":"/səˈsteɪnəbl/","pos":"adj.","meaning":"可持续的"},{"w":"water","phonetic_uk":"/ˈwɔːtə(r)/","phonetic_us":"/ˈwɔːtə(r)/","pos":"n.","meaning":"水"},{"w":"weather","phonetic_uk":"/ˈweðə(r)/","phonetic_us":"/ˈweðə(r)/","pos":"n.","meaning":"天气"}];
 
 </script>
 <script>
@@ -485,6 +530,11 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     document.dispatchEvent(new CustomEvent("wordpop:auth", { detail: { nick: res.nick } }));
   }
   submitBtn.addEventListener("click", submit);
+  const guestBtn = document.getElementById("auth-guest");
+  if (guestBtn) guestBtn.addEventListener("click", () => {
+    authOverlay.classList.add("hidden");
+    if (typeof window.__popMenu === "function") window.__popMenu();
+  });
   passEl.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
   nickEl.addEventListener("keydown", e => { if (e.key === "Enter") passEl.focus(); });
 
@@ -536,13 +586,21 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     teacherOverlay.classList.add("hidden");
     if (typeof window.__popMenu === "function") window.__popMenu();
   });
-  // Fixed teacher credentials. Both must match to enter.
-  const TEACHER_NAME = "陈永兰";
-  const TEACHER_PASS = "liheng520CYL";
+  // Secure local teacher auth: first login creates the account on this device (hashed, no plaintext in source).
   $("teacher-login-btn").addEventListener("click", () => {
     const name = $("teacher-name").value.trim();
     const pw = $("teacher-pass").value;
-    if (name !== TEACHER_NAME || pw !== TEACHER_PASS) {
+    if (!name || pw.length < 4) {
+      showTerr("Enter teacher name and password (min 4 chars).");
+      return;
+    }
+    const saved = teacherHash();
+    if (!saved) {
+      localStorage.setItem(T_KEY, JSON.stringify({ name: name, passHash: djb2(name + ":" + pw) }));
+      openConsole();
+      return;
+    }
+    if (saved.name !== name || saved.passHash !== djb2(name + ":" + pw)) {
       showTerr("Teacher name or password is incorrect.");
       return;
     }
@@ -554,10 +612,12 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     $("teacher-login").classList.add("hidden");
     $("teacher-console").classList.remove("hidden");
     renderList("");
+    renderRanks();
   }
   $("teacher-logout").addEventListener("click", () => {
     teacherOverlay.classList.add("hidden");
-    $("auth-overlay").classList.remove("hidden");
+    if (typeof window.__popMenu === "function") window.__popMenu();
+    else $("auth-overlay").classList.remove("hidden");
   });
 
   // ---- tabs ----
@@ -567,7 +627,53 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
       const name = tab.dataset.tab;
       teacherOverlay.querySelectorAll(".tpane").forEach(p =>
         p.classList.toggle("hidden", p.dataset.pane !== name));
+      if (name === "ranks") renderRanks();
     });
+  });
+
+  // ---- leaderboard & sync ----
+  const LB_KEY = "wordpop_leaderboard_v1";
+  function loadRanks() {
+    try { return JSON.parse(localStorage.getItem(LB_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function renderRanks() {
+    const box = $("t-ranklist");
+    if (!box) return;
+    const data = loadRanks();
+    const rows = Object.values(data).sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0));
+    if (!rows.length) {
+      box.innerHTML = '<div class="t-empty">No scores recorded yet. Finish a level to appear here.</div>';
+      return;
+    }
+    box.innerHTML = rows.map((r, idx) =>
+      '<div class="rank-row">' +
+        '<span class="rank-pos">#' + (idx + 1) + '</span>' +
+        '<span class="rank-name">' + (r.nick || "Guest").replace(/</g, "&lt;") + '</span>' +
+        '<span class="rank-meta">Lv.' + (r.maxLevel || 1) + ' · ★' + (r.stars || 0) + '</span>' +
+        '<span class="rank-score">' + (r.bestScore || 0) + '</span>' +
+      '</div>'
+    ).join("");
+  }
+  const clearBtn = $("t-rank-clear");
+  if (clearBtn) clearBtn.addEventListener("click", () => {
+    if (confirm("Clear all leaderboard records on this device?")) {
+      localStorage.removeItem(LB_KEY);
+      renderRanks();
+    }
+  });
+  const exportBtn = $("t-sync-export");
+  if (exportBtn) exportBtn.addEventListener("click", () => {
+    const payload = {
+      edits: loadEdits(),
+      units: window.Units ? window.Units.all() : [],
+      leaderboard: loadRanks()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "wordpop-sync-backup.json";
+    a.click();
   });
 
   // ---- word list + search ----
@@ -816,33 +922,42 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     try { localStorage.setItem(LS_WRONG, JSON.stringify(all)); } catch (e) { /* ignore */ }
   }
 
-  // ---------- target selection (prefer enriched + mistake book) ----------
+  // Fallback for words that have no enriched data yet (no fabricated fields).
+  function fallbackInfo(w) {
+    return { w: w, phonetic_uk: "", phonetic_us: "", pos: "", meaning: "" };
+  }
+
+  // ---------- target selection: grade-correct pool, enriched preferred ----------
   function chooseTargets(levelMeta, count) {
-    const maxLen = levelMeta.level <= 5 ? 5 : levelMeta.level <= 8 ? 6 : 7;
-    const inScope = new Set(
-      WORDS.filter(o => levelMeta.allowed.includes(o.l)).map(o => o.w.toLowerCase())
-    );
-    // enriched words that fit this level and length
-    const enrichedPool = ENRICHED.filter(e =>
-      inScope.has(e.w.toLowerCase()) &&
-      e.w.length >= 2 && e.w.length <= maxLen &&
-      PURE_RE.test(e.w)
+    const maxLen = levelMeta.level <= 5 ? 5 : levelMeta.level <= 8 ? 6 : 8;
+    // Full in-scope pool for this grade, so higher grades draw harder words.
+    const basePool = WORDS.filter(o =>
+      levelMeta.allowed.includes(o.l) &&
+      PURE_RE.test(o.w) &&
+      o.w.length >= 2 && o.w.length <= maxLen
     );
     const wrong = loadWrong();
-    const wrongFirst = enrichedPool.filter(e => wrong[e.w.toLowerCase()]);
-    const rest = enrichedPool.filter(e => !wrong[e.w.toLowerCase()]);
-    const ordered = wrongFirst.concat(rest);
-    const picked = [], used = new Set(), guard = { v: 0 };
+    const hasFull = o => { const i = INFO[o.w.toLowerCase()]; return !!(i && i.meaning); };
+    const pools = [
+      shuffle(basePool.filter(o => wrong[o.w.toLowerCase()])),
+      shuffle(basePool.filter(o => !wrong[o.w.toLowerCase()] && hasFull(o))),
+      shuffle(basePool.filter(o => !wrong[o.w.toLowerCase()] && !hasFull(o)))
+    ];
+
+    const picked = [], used = new Set();
     const MAX_LETTERS = 58; // keep total letters within the 64-cell board
     let letterTotal = 0;
-    while (picked.length < count && guard.v++ < 6000) {
-      const e = ordered[Math.floor(Math.random() * ordered.length)];
-      if (!e) break;
-      const key = e.w.toLowerCase();
-      if (!used.has(key) && letterTotal + e.w.length <= MAX_LETTERS) {
-        used.add(key); letterTotal += e.w.length;
-        picked.push({ word: e.w, info: INFO[key], done: false, matched: false });
+    for (const pool of pools) {
+      for (const o of pool) {
+        if (picked.length >= count) break;
+        const key = o.w.toLowerCase();
+        if (!used.has(key) && letterTotal + o.w.length <= MAX_LETTERS) {
+          used.add(key); letterTotal += o.w.length;
+          const info = INFO[key] || fallbackInfo(o.w);
+          picked.push({ word: info.w || o.w, info: info, done: false, matched: false });
+        }
       }
+      if (picked.length >= count) break;
     }
     return picked;
   }
@@ -1043,8 +1158,13 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
 
   function startMatchPhase() {
     phase = "match";
+    // Words without Chinese data yet can't be paired: count them as finished
+    // here (they were already spelled) so the match stage only covers real pairs.
+    targets.forEach(t => { if (!t.info.meaning) t.matched = true; });
+    const matchable = targets.filter(t => t.info.meaning);
     boardEl.classList.add("hidden");
     trayWrap.classList.add("hidden");
+    if (!matchable.length) { winLevel(); return; }
     matchEl.classList.remove("hidden");
     el.targetsTitle.textContent = "WORDS TO MATCH";
     renderMatch();
@@ -1058,12 +1178,13 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     enCol.className = "mcol";
     const zhCol = document.createElement("div");
     zhCol.className = "mcol";
-    shuffle(targets).forEach(t => {
+    const matchable = targets.filter(t => t.info.meaning);
+    shuffle(matchable).forEach(t => {
       const b = document.createElement("button");
       b.className = "mcard en"; b.textContent = t.word; b.dataset.key = t.word.toLowerCase();
       enCol.appendChild(b);
     });
-    shuffle(targets).forEach(t => {
+    shuffle(matchable).forEach(t => {
       const b = document.createElement("button");
       b.className = "mcard zh"; b.textContent = t.info.meaning; b.dataset.key = t.word.toLowerCase();
       zhCol.appendChild(b);
@@ -1108,10 +1229,14 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
   function showStudyCard() {
     const t = targets[studyIndex];
     el.ovWord.textContent = t.word;
-    el.ovUk.textContent = "UK " + t.info.phonetic_uk;
-    el.ovUs.textContent = "US " + t.info.phonetic_us;
+    el.ovUk.textContent = t.info.phonetic_uk ? "UK " + t.info.phonetic_uk : "";
+    el.ovUs.textContent = t.info.phonetic_us ? "US " + t.info.phonetic_us : "";
+    el.ovUk.classList.toggle("hidden", !t.info.phonetic_uk);
+    el.ovUs.classList.toggle("hidden", !t.info.phonetic_us);
     el.ovPos.textContent = t.info.pos;
+    el.ovPos.classList.toggle("hidden", !t.info.pos);
     el.ovMeaning.textContent = t.info.meaning;
+    el.ovMeaning.classList.toggle("hidden", !t.info.meaning);
     el.studyProgress.textContent = (studyIndex + 1) + " / " + targets.length;
     el.ovBtn.textContent = studyIndex === targets.length - 1 ? "I'M READY — START" : "NEXT";
     el.ovBack.classList.toggle("hidden", studyIndex === 0);
@@ -1181,9 +1306,28 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     return 1;
   }
 
+  function recordLeaderboard(earnedStars) {
+    const LB_KEY = "wordpop_leaderboard_v1";
+    const nick = (window.Profile && window.Profile.current()) || "Guest";
+    let lb = {};
+    try { lb = JSON.parse(localStorage.getItem(LB_KEY)) || {}; } catch (e) { lb = {}; }
+    const prev = lb[nick] || { nick: nick, bestScore: 0, maxLevel: 1, stars: 0, clears: 0 };
+    lb[nick] = {
+      nick: nick,
+      bestScore: Math.max(prev.bestScore || 0, totalScore),
+      maxLevel: Math.max(prev.maxLevel || 1, levelIndex + 1),
+      stars: (prev.stars || 0) + earnedStars,
+      clears: (prev.clears || 0) + 1,
+      updated: Date.now()
+    };
+    try { localStorage.setItem(LB_KEY, JSON.stringify(lb)); } catch (e) { /* ignore */ }
+  }
+
   function winLevel() {
     sndWin(); stopTimer();
-    const star = "★".repeat(stars()) + "☆".repeat(3 - stars());
+    const earned = stars();
+    recordLeaderboard(earned);
+    const star = "★".repeat(earned) + "☆".repeat(3 - earned);
     const newAch = [];
     if (wrongCount === 0) {
       let a = unlockAch("perfect1"); if (a) newAch.push(a);
@@ -1215,6 +1359,7 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     el.studyProgress.classList.add("hidden");
     el.ovBack.classList.add("hidden");
     el.levelPicker.classList.add("hidden");
+    updatePlayerBar(false);
     el.overlay.classList.remove("hidden");
     el.ovBtn.onclick = () => {
       if (inStudy) {
@@ -1279,8 +1424,30 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     });
   }
 
+  function updatePlayerBar(show) {
+    const bar = document.getElementById("player-bar");
+    const nameEl = document.getElementById("player-name");
+    const btn = document.getElementById("player-auth-btn");
+    if (!bar || !nameEl || !btn) return;
+    bar.classList.toggle("hidden", !show);
+    const cur = window.Profile && window.Profile.current();
+    nameEl.textContent = cur ? ("Player: " + cur) : "Guest Mode";
+    btn.textContent = cur ? "Log out" : "Log in / Register";
+    btn.onclick = () => {
+      if (cur && window.Profile) {
+        window.Profile.logout();
+        updatePlayerBar(true);
+      } else {
+        el.overlay.classList.add("hidden");
+        const ao = document.getElementById("auth-overlay");
+        if (ao) ao.classList.remove("hidden");
+      }
+    };
+  }
+
   function showMainMenu() {
     renderPicker();
+    updatePlayerBar(true);
     el.levelPicker.classList.remove("hidden");
     const last = loadProgress();
     el.ovTitle.textContent = "WORD POP";
@@ -1296,9 +1463,10 @@ window.ENRICHED = [{"w":"a","phonetic_uk":"/ə; eɪ/","phonetic_us":"/ə; eɪ/",
     };
   }
 
-  // No login: hide the auth overlay and go straight to the menu.
+  // No login required by default: go straight to menu, with optional login in player bar.
   const authOverlay = document.getElementById("auth-overlay");
   if (authOverlay) authOverlay.classList.add("hidden");
+  document.addEventListener("wordpop:auth", () => showMainMenu());
   showMainMenu();
   window.__popMenu = showMainMenu;
 })();
