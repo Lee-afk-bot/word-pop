@@ -720,6 +720,94 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 .mj-rules-card ul { margin: 0 0 14px; padding-left: 18px; color: #f1f5f9; font-size: 13px; line-height: 1.6; }
 .mj-rules-card li { margin-bottom: 6px; }
 
+/* 1:1 QQ-Mahjong 4-direction table, compass, tile backs, drawn tile gap */
+.mj-seat-north {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.seat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(7, 36, 24, 0.8);
+  border: 1.5px solid rgba(244, 207, 109, 0.35);
+  font-size: 11px;
+  color: #fff4cc;
+}
+.active-turn .seat-badge {
+  border-color: #ffd166;
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.65);
+  background: #14532d;
+}
+.ai-backs.horiz { display: flex; gap: 3px; }
+.ai-backs.horiz .tile-back {
+  width: 22px; height: 30px; border-radius: 4px;
+  background: linear-gradient(180deg, #10b981, #047857);
+  border: 1px solid #6ee7b7;
+  box-shadow: 0 3px 0 #064e3b;
+}
+.ai-backs.vert { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.ai-backs.vert .tile-back {
+  width: 28px; height: 16px; border-radius: 4px;
+  background: linear-gradient(90deg, #10b981, #047857);
+  border: 1px solid #6ee7b7;
+  box-shadow: 0 2px 0 #064e3b;
+}
+.mj-arena {
+  display: grid;
+  grid-template-columns: 74px 1fr 74px;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+}
+.mj-seat-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.mj-center-felt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mj-compass {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  background: radial-gradient(circle, #1e293b, #0f172a);
+  border: 2px solid #d4a448;
+  box-shadow: inset 0 0 12px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mj-compass .dir {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.35);
+}
+.mj-compass .dir.active { color: #ffd166; text-shadow: 0 0 8px #f59e0b; }
+.mj-compass .d-n { top: 4px; }
+.mj-compass .d-s { bottom: 4px; }
+.mj-compass .d-w { left: 6px; }
+.mj-compass .d-e { right: 6px; }
+.compass-core {
+  width: 48px; height: 48px; border-radius: 8px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(244, 207, 109, 0.45);
+  display: flex; align-items: center; justify-content: center;
+  color: #a7f3d0; font-size: 11px;
+}
+.mj-tile.drawn-gap { margin-left: 14px; }
+
 </style>
 </head>
 <body>
@@ -891,7 +979,7 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
 </div>
 
 <div id="mahjong-stage" class="mj-stage hidden">
-  <div class="mj-table">
+  <div class="mj-table mj-4dir">
     <div class="mj-topbar">
       <button id="mj-back" class="mj-topbtn">🏠 返回</button>
       <div class="mj-title-badge">
@@ -902,28 +990,36 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
       <div class="mj-score-box">金豆 <b id="mj-score">1000</b></div>
     </div>
 
-    <div class="mj-ai-row">
-      <div id="mj-seat-3" class="mj-ai-seat">
-        <span class="ai-ava">🐱</span>
-        <div><div class="ai-name">西家 · 丽丽</div><div class="ai-meta"><span class="ai-cnt">13张</span> <span class="ai-melds"></span></div></div>
-      </div>
-      <div id="mj-seat-2" class="mj-ai-seat">
-        <span class="ai-ava">🦊</span>
-        <div><div class="ai-name">北家 · 豆包</div><div class="ai-meta"><span class="ai-cnt">13张</span> <span class="ai-melds"></span></div></div>
-      </div>
-      <div id="mj-seat-1" class="mj-ai-seat">
-        <span class="ai-ava">🤖</span>
-        <div><div class="ai-name">东家 · 小明</div><div class="ai-meta"><span class="ai-cnt">13张</span> <span class="ai-melds"></span></div></div>
-      </div>
+    <!-- North Seat (Top) -->
+    <div id="mj-seat-2" class="mj-seat-north">
+      <div class="seat-badge"><span class="ai-ava">🦊</span><span class="ai-name">北·豆包</span><span class="ai-cnt">13</span><span class="ai-melds"></span></div>
+      <div class="ai-backs horiz" id="mj-backs-2"></div>
     </div>
 
-    <div class="mj-center-area">
-      <div class="mj-table-info">
-        <span class="mj-wall-badge">144张牌库 · 余 <b id="mj-wall-cnt">91</b> 张</span>
-        <span class="mj-rule-tip">胡牌：4组面子(三同/主谓宾) + 1对将牌</span>
+    <!-- Middle 3-column arena: West | Center Compass & Rivers | East -->
+    <div class="mj-arena">
+      <div id="mj-seat-3" class="mj-seat-side west">
+        <div class="seat-badge"><span class="ai-ava">🐱</span><span class="ai-name">西·丽丽</span><span class="ai-cnt">13</span><span class="ai-melds"></span></div>
+        <div class="ai-backs vert" id="mj-backs-3"></div>
       </div>
-      <div id="mj-river" class="mj-river"></div>
-      <div id="mj-player-melds" class="mj-player-melds"></div>
+
+      <div class="mj-center-felt">
+        <div class="mj-compass">
+          <span class="dir d-n" id="dir-2">北</span>
+          <span class="dir d-w" id="dir-3">西</span>
+          <div class="compass-core">
+            <div class="compass-wall">余<b id="mj-wall-cnt">91</b></div>
+          </div>
+          <span class="dir d-e" id="dir-1">东</span>
+          <span class="dir d-s" id="dir-0">南</span>
+        </div>
+        <div id="mj-river" class="mj-river"></div>
+      </div>
+
+      <div id="mj-seat-1" class="mj-seat-side east">
+        <div class="seat-badge"><span class="ai-ava">🤖</span><span class="ai-name">东·小明</span><span class="ai-cnt">13</span><span class="ai-melds"></span></div>
+        <div class="ai-backs vert" id="mj-backs-1"></div>
+      </div>
     </div>
 
     <div id="mj-toast" class="mj-toast hidden"></div>
@@ -937,7 +1033,9 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
       <button id="mj-btn-discard" class="mj-act discard">出牌</button>
     </div>
 
+    <!-- South Seat (Player) -->
     <div class="mj-hand-dock">
+      <div id="mj-player-melds" class="mj-player-melds"></div>
       <div id="mj-hand" class="mj-hand"></div>
     </div>
 
@@ -956,13 +1054,13 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
         <h3>🀄 英文麻将完整规则</h3>
         <ul>
           <li><b>144 张标准牌库</b>：按南宁课本分学段，含 🟦主语、🟥谓语、🟩宾表、🟨状语 四大花色（36 种词牌 × 4 张 = 144 张）。</li>
-          <li><b>4 人对局</b>：你（南家）与 3 位 AI（东·小明 / 北·豆包 / 西·丽丽）轮流摸牌、出牌；开局各发 13 张，庄家 14 张。</li>
-          <li><b>吃（语法顺子）</b>：仅限<b>上家（西家）</b>打出的牌，若能与你手中 2 张牌组成「<b>🟦主 + 🟥谓 + 🟩宾</b>」核心句型，即可点<b>「吃！」</b>并朗读短语。</li>
+          <li><b>4 人对局</b>：你（南家）与 3 位 AI（东·小明 / 北·豆包 / 西·丽丽）轮流摸牌、出牌；开局各发 13 张，庄家 14 张，刚摸的牌会隔开放在最右侧。</li>
+          <li><b>吃（语法顺子）</b>：仅限<b>上家（西家）</b>打出的牌，若能与你手中 2 张牌组成「<b>🟦主 + 🟥谓 + 🟩宾</b>」且满足主谓一致，即可点<b>「吃！」</b>并朗读短语。</li>
           <li><b>碰（刻子）</b>：任意一家打出你手中有 2 张相同的词牌，即可点<b>「碰！」</b>凑成 3 张。</li>
           <li><b>杠（明杠 / 暗杠）</b>：凑齐 4 张相同词牌可点<b>「杠！」</b>，立获牌墙补摸 1 张并加 <b>+2 番</b>。</li>
           <li><b>胡（自摸 / 点炮吃胡）</b>：手牌 + 副露凑齐 <b>4 组面子（三同词 或 主+谓+宾）+ 1 对将牌</b>，且至少包含 1 组完整英文主谓宾句子，即可点<b>「胡！」</b>算番赢金豆！</li>
         </ul>
-        <button id="mj-rules-close" class="mj-act hu mj-next-btn">我知道了</button>
+        <button id="mj-rules-close" class="mj-act hu mj-next-btn">开始搓麻</button>
       </div>
     </div>
   </div>
@@ -1735,13 +1833,22 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     $("mj-score").textContent = score;
     $("mj-wall-cnt").textContent = wall.length;
 
-    // Render 3 AI seats
+    // Render 3 AI seats + tile backs + center compass active direction
+    [0, 1, 2, 3].forEach(s => {
+      const dirEl = $("dir-" + s);
+      if (dirEl) dirEl.classList.toggle("active", turn === s && phase !== "over");
+    });
     [1, 2, 3].forEach(s => {
       const box = $("mj-seat-" + s);
       if (!box) return;
       box.classList.toggle("active-turn", turn === s && phase !== "over");
       box.querySelector(".ai-cnt").textContent = hands[s].length + "张";
       box.querySelector(".ai-melds").textContent = melds[s].length ? ("副露×" + melds[s].length) : "";
+      const backs = $("mj-backs-" + s);
+      if (backs) {
+        const n = Math.min(hands[s].length, s === 2 ? 13 : 9);
+        backs.innerHTML = '<span class="tile-back"></span>'.repeat(n);
+      }
     });
 
     // River (last 18 discards)
@@ -1767,12 +1874,13 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       mBox.appendChild(grp);
     });
 
-    // Player hand
+    // Player hand (separate the newly drawn last tile on the right like real Mahjong)
     const hBox = $("mj-hand");
     hBox.innerHTML = "";
-    hands[0].forEach(tile => {
+    hands[0].forEach((tile, idx) => {
       const isSel = selectedUid === tile.uid;
-      const el = makeTileEl(tile, isSel ? "selected" : "");
+      const isDrawnGap = phase === "player_discard" && idx === hands[0].length - 1 && hands[0].length % 3 === 2;
+      const el = makeTileEl(tile, (isSel ? "selected" : "") + (isDrawnGap ? " drawn-gap" : ""));
       el.addEventListener("click", () => {
         speak(tile.t);
         if (phase !== "player_discard") return;
