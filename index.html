@@ -958,6 +958,24 @@ button:active { transform: scale(0.96); transition: transform 0.08s ease; }
   font-size: 18px; font-weight: 900; cursor: pointer;
 }
 
+/* Compact Mobile Adaptation (<= 520px phones fit in one screen) */
+@media (max-width: 520px) {
+  .mj-stage { padding: 4px; }
+  .mj-table { padding: 7px; gap: 6px; border-width: 3px; }
+  .mj-arena { grid-template-columns: 52px 1fr 52px; gap: 4px; }
+  .ai-backs.vert .tile-back { width: 20px; height: 12px; }
+  .ai-backs.horiz .tile-back { width: 16px; height: 22px; }
+  .mj-compass { width: 74px; height: 74px; }
+  .compass-core { width: 38px; height: 38px; font-size: 10px; }
+  .mj-tile { min-width: 48px; padding: 5px 7px 6px; border-radius: 7px; }
+  .mj-tile .mj-word { font-size: 12px; }
+  .mj-tile.drawn-gap { margin-left: 8px; }
+  .ddz-card { width: 48px; padding: 4px 2px 5px; }
+  .dc-w { font-size: 10px; }
+  .dc-zh { font-size: 9px; }
+  .mj-act { padding: 6px 14px; font-size: 13px; }
+}
+
 </style>
 </head>
 <body>
@@ -2135,17 +2153,31 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     primary: [
       "一般现在时：I / You / We / They + 动词原形（如 I like apples）",
       "第三人称单数：He / She / My dog / Tom + 动词-s/-es（如 She goes to school）",
-      "情态动词 can：主语 + can play + 球类/游戏（如 Tom can play football）"
+      "情态动词 can：主语 + can play + 球类/游戏（如 Tom can play football）",
+      "There be 句型：There is + 单数 / There are + 复数（就近原则）",
+      "现在进行时：主语 + am/is/are + 动词-ing + now（表示正在进行）",
+      "名词单复数：two apples / three books，可数名词复数加 -s/-es",
+      "方位介词：at home（在家）/ in the park（在公园）/ on the desk（在桌上）"
     ],
     junior: [
       "一般过去时：主语 + 动词过去式 + yesterday / last week（如 We visited the museum）",
-      "现在完成时：He / She + has lived + for 5 years / already",
-      "一般将来时与状语：主语 + will visit + 地点 + soon（如 Students will visit the park）"
+      "现在完成时：He / She + has lived + for 5 years / already（持续到现在）",
+      "一般将来时：主语 + will + 动词原形 + soon / tomorrow",
+      "被动语态：主语 + be(am/is/are/was/were) + 动词过去分词（如 The bridge was built）",
+      "形容词比较级/最高级：taller than / the most interesting",
+      "宾语从句：注意陈述句语序（主语在前，谓语在后）与时态呼应",
+      "条件/时间状语从句：if / when 引导从句时遵循「主将从现」原则",
+      "感叹句：What + (a/an) + adj + 名词! / How + adj/adv + 主谓!"
     ],
     senior: [
-      "主谓一致与高级动词：Scientists/We + 动词原形；Technology/The book + 三单动词",
+      "主谓一致与高级动词：Scientists/We + 原形；Technology/The book + 三单",
       "核心固定搭配：We / Students + look forward to + 名词/动名词",
-      "进行时与高分副词：Technology + is changing + the world + rapidly"
+      "进行时与高分副词：Technology + is changing + the world + rapidly",
+      "定语从句：指物用 which/that，指人用 who/that，表所属用 whose",
+      "非谓语动词：doing 表主动/进行，done 表被动/完成，to do 表目的/将来",
+      "名词性从句：that 引导主/宾/表/同位语从句不作成分，what 作成分",
+      "强调句型：It is/was + 被强调部分 + that/who + 句子其余部分",
+      "倒装与虚拟语气：Only + 状语置于句首引起部分倒装；If I were you, I would..."
     ]
   };
 
@@ -2794,21 +2826,41 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
       { words: ["red", "blue", "green", "milk"], spy: "milk", reason: "milk 是牛奶（饮品），其余 3 个都是颜色！" },
       { words: ["run", "jump", "swim", "pen"], spy: "pen", reason: "pen 是名词（钢笔），其余 3 个都是动词！" },
       { words: ["mother", "father", "sister", "school"], spy: "school", reason: "school 是地点，其余 3 个都是家庭成员！" },
-      { words: ["spring", "summer", "winter", "Monday"], spy: "Monday", reason: "Monday 是星期，其余 3 个都是季节！" }
+      { words: ["spring", "summer", "winter", "Monday"], spy: "Monday", reason: "Monday 是星期，其余 3 个都是季节！" },
+      { words: ["in", "on", "under", "big"], spy: "big", reason: "big 是形容词，其余 3 个都是方位介词！" },
+      { words: ["eye", "ear", "nose", "bag"], spy: "bag", reason: "bag 是书包，其余 3 个都是身体部位！" },
+      { words: ["bus", "bike", "car", "cake"], spy: "cake", reason: "cake 是食物，其余 3 个都是交通工具！" },
+      { words: ["sunny", "rainy", "windy", "apple"], spy: "apple", reason: "apple 是水果名词，其余 3 个都是天气形容词！" },
+      { words: ["teacher", "doctor", "nurse", "park"], spy: "park", reason: "park 是地点，其余 3 个都是职业！" },
+      { words: ["one", "three", "seven", "pen"], spy: "pen", reason: "pen 是文具，其余 3 个都是数词！" }
     ],
     junior: [
       { words: ["went", "saw", "visited", "play"], spy: "play", reason: "play 是动词原形，其余 3 个都是过去式！" },
       { words: ["happy", "brave", "clever", "quickly"], spy: "quickly", reason: "quickly 是副词，其余 3 个都是形容词！" },
       { words: ["museum", "library", "hospital", "umbrella"], spy: "umbrella", reason: "umbrella 是物品（雨伞），其余 3 个都是场所！" },
       { words: ["yesterday", "ago", "last week", "tomorrow"], spy: "tomorrow", reason: "tomorrow 用于将来时，其余 3 个都用于过去时！" },
-      { words: ["he", "she", "it", "they"], spy: "they", reason: "they 是复数代词，其余 3 个都是第三人称单数！" }
+      { words: ["he", "she", "it", "they"], spy: "they", reason: "they 是复数代词，其余 3 个都是第三人称单数！" },
+      { words: ["taller", "faster", "better", "tallest"], spy: "tallest", reason: "tallest 是最高级，其余 3 个都是比较级！" },
+      { words: ["actor", "writer", "singer", "active"], spy: "active", reason: "active 是形容词，其余 3 个都是表示职业的派生名词！" },
+      { words: ["since", "for", "already", "yesterday"], spy: "yesterday", reason: "yesterday 用于一般过去时，其余 3 个常用于现在完成时！" },
+      { words: ["unhappy", "unfair", "unusual", "under"], spy: "under", reason: "under 是介词，其余 3 个都是带否定前缀 un- 的派生形容词！" },
+      { words: ["if", "when", "because", "very"], spy: "very", reason: "very 是副词，其余 3 个都是引导状语从句的连词！" },
+      { words: ["ourselves", "himself", "myself", "their"], spy: "their", reason: "their 是形容词性物主代词，其余 3 个都是反身代词！" },
+      { words: ["advice", "news", "information", "suggestion"], spy: "suggestion", reason: "suggestion 是可数名词，其余 3 个都是中考高频不可数名词！" }
     ],
     senior: [
       { words: ["achieve", "acquire", "adapt", "accurate"], spy: "accurate", reason: "accurate 是形容词（精确的），其余 3 个都是动词！" },
       { words: ["rapidly", "globally", "effectively", "harmony"], spy: "harmony", reason: "harmony 是名词（和谐），其余 3 个都是副词！" },
       { words: ["although", "because", "unless", "however"], spy: "however", reason: "however 是副词（不能直接连接两个句子），其余 3 个都是从属连词！" },
       { words: ["interested", "excited", "surprised", "interesting"], spy: "interesting", reason: "interesting 修饰事物，其余 3 个 -ed 形容词通常修饰人的感受！" },
-      { words: ["innovation", "ambition", "solution", "inspire"], spy: "inspire", reason: "inspire 是动词（激励），其余 3 个都是名词！" }
+      { words: ["innovation", "ambition", "solution", "inspire"], spy: "inspire", reason: "inspire 是动词（激励），其余 3 个都是名词！" },
+      { words: ["adapt", "adopt", "adjust", "access"], spy: "access", reason: "access 意为“通道/访问”，其余 3 个是高考形近高频动词（适应/采用/调整）！" },
+      { words: ["which", "that", "who", "what"], spy: "what", reason: "what 不能引导定语从句，其余 3 个都可以引导定语从句！" },
+      { words: ["despite", "besides", "beyond", "although"], spy: "although", reason: "although 是连词（接句子），其余 3 个都是介词（接名词/动名词）！" },
+      { words: ["significant", "efficient", "confident", "benefit"], spy: "benefit", reason: "benefit 是名词/动词（益处），其余 3 个都是形容词！" },
+      { words: ["gradually", "eventually", "actually", "annual"], spy: "annual", reason: "annual 是形容词（每年的），其余 3 个都是副词！" },
+      { words: ["assess", "assign", "assist", "aspect"], spy: "aspect", reason: "aspect 是名词（方面），其余 3 个都是高考高频动词（评估/分配/协助）！" },
+      { words: ["approach", "approve", "appoint", "anxious"], spy: "anxious", reason: "anxious 是形容词（焦虑的），其余 3 个都是动词！" }
     ]
   };
 
