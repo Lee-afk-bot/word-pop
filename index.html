@@ -1802,6 +1802,29 @@ window.TEXTBOOKS = [{"id":"primary","label":"小学 · 外研版(三起)","books
     $("mj-btn-hu").classList.toggle("hidden", !(canSelfHu || canClaimHu));
     $("mj-btn-pass").classList.toggle("hidden", phase !== "player_claim");
     $("mj-btn-discard").classList.toggle("hidden", phase !== "player_discard");
+
+    $("mj-btn-chow").classList.toggle("glow", canClaimChow);
+    $("mj-btn-pong").classList.toggle("glow", canClaimPong);
+    $("mj-btn-kong").classList.toggle("glow", canClaimKong || canAnKong);
+
+    // Explicit action prompt banner for Chow / Pong / Kong / Hu
+    const hints = [];
+    if (canSelfHu || canClaimHu) hints.push("🎉 可以【胡】牌啦！点击「胡！」赢金豆");
+    if (canClaimKong) hints.push("⚡ 可【明杠】「" + pd.tile.t + "」×4（补摸1张 +2番）");
+    else if (canAnKong) hints.push("⚡ 可【暗杠】「" + findAnKong(hands[0]) + "」×4（补摸1张 +2番）");
+    if (canClaimPong) hints.push("🔥 可【碰】「" + pd.tile.t + "」凑3张刻子");
+    if (canClaimChow) {
+      const pair = findGrammarChow(hands[0], pd.tile);
+      const phrase = pair.concat([pd.tile]).sort((a, b) => SUIT_ORDER[a.c] - SUIT_ORDER[b.c]).map(x => x.t).join(" ");
+      hints.push("✨ 可【吃】上家「" + pd.tile.t + "」组成语法顺子「" + phrase + "」");
+    }
+    if (hints.length) {
+      const el = $("mj-toast");
+      el.textContent = hints.join("  |  ");
+      el.className = "mj-toast ok";
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+    }
   }
 
   function playerDiscardTile(tile) {
